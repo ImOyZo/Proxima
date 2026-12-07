@@ -1,0 +1,77 @@
+# Miscellaneous
+
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
+
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# VS Code (opsional)
+
+.vscode/
+
+# Flutter/Dart/Pub related
+
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+
+# Flutter generated
+
+**/generated_plugin_registrant.*
+**/generated_plugins.*
+
+# Desktop ephemeral
+
+windows/flutter/ephemeral/
+linux/flutter/ephemeral/
+macos/Flutter/ephemeral/
+
+# Symbolication related
+
+app.*.symbols
+
+# Obfuscation related
+
+app.*.map.json
+
+# Android build outputs
+
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# Secrets / local config (never commit)
+
+.env
+.env.*
+env.json
+*.env.json
+**/key.properties
+**/*.jks
+**/*.keystore
+
+# Firebase config files (carry API keys; previous project was not ours)
+
+/android/app/google-services.json
+/ios/Runner/GoogleService-Info.plist
+/lib/firebase_options.dart
