@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/constants/app_info.dart';
 import '../../../../core/theme/app_text_styles.dart';
 
 class HelpSupportPage extends StatelessWidget {
@@ -32,7 +33,7 @@ class HelpSupportPage extends StatelessWidget {
       body: Column(
         children: [
           Text(
-            'Get help with using Wirapath',
+            'Get help with using Proxima',
             style: AppTextStyles.bodyMedium.copyWith(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4)),
           ),
           const SizedBox(height: 16),
@@ -47,7 +48,7 @@ class HelpSupportPage extends StatelessWidget {
                   title: 'FAQ',
                   subtitle: 'Frequently asked questions',
                   content:
-                      'Find answers to common questions about Wirapath, '
+                      'Find answers to common questions about Proxima, '
                       'including account setup, skill assessments, career '
                       'simulations, and how to get the most out of the platform.',
                 ),
@@ -57,7 +58,7 @@ class HelpSupportPage extends StatelessWidget {
                   subtitle: 'Get help from our team',
                   content:
                       'Need help? Reach out to our support team at '
-                      'support@wirapath.com or use the in-app chat. '
+                      '${AppInfo.supportEmail} or use the in-app chat. '
                       'We typically respond within 24 hours on business days.',
                 ),
                 Divider(height: 1, color: Theme.of(context).dividerColor),
@@ -67,7 +68,7 @@ class HelpSupportPage extends StatelessWidget {
                   content:
                       'Found something that doesn\'t work right? Please describe '
                       'the issue, steps to reproduce it, and your device info. '
-                      'Send reports to bugs@wirapath.com.',
+                      'Send reports to ${AppInfo.supportEmail}.',
                 ),
                 Divider(height: 1, color: Theme.of(context).dividerColor),
                 _ExpandableSupportTile(
@@ -75,15 +76,15 @@ class HelpSupportPage extends StatelessWidget {
                   subtitle: 'Suggest new features',
                   content:
                       'We love hearing your ideas! Share your feature suggestions '
-                      'to help us improve Wirapath. Submit requests to '
-                      'feedback@wirapath.com.',
+                      'to help us improve Proxima. Submit requests to '
+                      '${AppInfo.supportEmail}.',
                 ),
                 Divider(height: 1, color: Theme.of(context).dividerColor),
                 _ExpandableSupportTile(
                   title: 'Terms of Service',
                   subtitle: 'Review our terms',
                   content:
-                      'By using Wirapath, you agree to our Terms of Service. '
+                      'By using Proxima, you agree to our Terms of Service. '
                       'These terms cover your rights, responsibilities, and '
                       'the rules for using our platform and services.',
                 ),

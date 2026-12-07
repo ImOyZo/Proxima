@@ -3,7 +3,6 @@ import '../../features/splash/presentation/pages/splash_page.dart';
 import '../../features/onboarding/presentation/pages/onboarding_page.dart';
 import '../../features/auth/presentation/pages/sign_in_page.dart';
 import '../../features/auth/presentation/pages/create_account_page.dart';
-import '../../features/auth/presentation/pages/oauth_callback_page.dart';
 import '../../features/auth/presentation/pages/terms_conditions_page.dart';
 import '../../features/auth/presentation/pages/forgot_password_page.dart';
 import '../../features/assessment/presentation/pages/assessment_page.dart';
@@ -37,19 +36,6 @@ class AppRouter {
 
   static final GoRouter router = GoRouter(
     initialLocation: '/splash',
-    redirect: (context, state) {
-      if (state.uri.scheme == 'wirapath') {
-        final host = state.uri.host;
-        final path = state.uri.path;
-        String normalizedPath = '/$host$path';
-        if (normalizedPath.endsWith('/') && normalizedPath.length > 1) {
-          normalizedPath = normalizedPath.substring(0, normalizedPath.length - 1);
-        }
-        final newUri = Uri(path: normalizedPath, queryParameters: state.uri.queryParameters);
-        return newUri.toString();
-      }
-      return null;
-    },
     routes: [
       // --- Splash, Onboarding & Auth ---
       GoRoute(path: '/splash', builder: (context, state) => const SplashPage()),
@@ -72,17 +58,6 @@ class AppRouter {
       GoRoute(
         path: '/forgot-password',
         builder: (context, state) => const ForgotPasswordPage(),
-      ),
-      GoRoute(
-        path: '/oauth-callback',
-        builder: (context, state) {
-          final accessToken = state.uri.queryParameters['access_token'];
-          final refreshToken = state.uri.queryParameters['refresh_token'];
-          return OAuthCallbackPage(
-            accessToken: accessToken,
-            refreshToken: refreshToken,
-          );
-        },
       ),
       GoRoute(
         path: '/assessment',

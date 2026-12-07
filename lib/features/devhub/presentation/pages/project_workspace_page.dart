@@ -3,9 +3,9 @@ import '../../../../core/theme/app_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:file_picker/file_picker.dart';
+import '../../../../core/devhub/submission_inspector.dart';
 import '../../../../core/models/mini_project_model.dart';
 import '../../../../core/providers/user_provider.dart';
-import '../../../../core/services/api_service.dart';
 import '../../../../core/widgets/app_bottom_nav_bar.dart';
 
 class ProjectWorkspacePage extends ConsumerStatefulWidget {
@@ -97,12 +97,24 @@ class _ProjectWorkspacePageState
     try {
       final result = await FilePicker.pickFiles(
         type: FileType.custom,
-        allowedExtensions: ['zip', 'rar', 'tar', 'gz', '7z'],
+        allowedExtensions: ['zip'],
         allowMultiple: false,
-        // On web there is no file path — we need the bytes to upload.
+        // The archive is inspected in memory on the device (it isn't
+        // uploaded), so we need its bytes on every platform.
         withData: true,
       );
       if (result != null && result.files.isNotEmpty) {
+        if (result.files.first.size > SubmissionInspector.maxArchiveBytes) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('The file is larger than 20 MB. Leave out node_modules, build folders and datasets.'),
+                backgroundColor: Colors.orange,
+              ),
+            );
+          }
+          return;
+        }
         setState(() {
           _pickedFile = result.files.first;
         });
@@ -126,7 +138,7 @@ class _ProjectWorkspacePageState
     if (_mode == 'file' && _pickedFile == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please attach a ZIP/RAR file to submit.'),
+          content: Text('Please attach a ZIP file to submit.'),
           backgroundColor: Colors.orange,
         ),
       );
@@ -164,17 +176,21 @@ class _ProjectWorkspacePageState
         );
       }
 
-      // Invalidate to refresh list
+      // Refresh the project list and Home's growth progress.
       ref.invalidate(miniProjectsProvider);
+      ref.invalidate(dashboardSummaryProvider);
 
-      // Reload detail to get updated submission data (and possibly AI review)
+      // Reload detail to show the saved submission and its AI review.
       await _fetchDetail();
 
       if (mounted) {
+        final reviewed = result['reviewed'] == true;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Project submitted successfully! AI review in progress.'),
-            backgroundColor: Colors.green,
+          SnackBar(
+            content: Text(reviewed
+                ? 'Project reviewed! Score: ${result['overall_score']}/100'
+                : 'Project saved, but the AI review is unavailable right now. Resubmit later to get feedback.'),
+            backgroundColor: reviewed ? Colors.green : Colors.orange,
           ),
         );
         // Reset pick state
@@ -187,7 +203,7 @@ class _ProjectWorkspacePageState
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Submission failed: $e'),
+            content: Text('Submission failed: ${e.toString().replaceFirst('Exception: ', '')}'),
             backgroundColor: Colors.red,
           ),
         );
@@ -287,7 +303,7 @@ class _ProjectWorkspacePageState
               Text(
                 hasSubmitted
                     ? 'You can resubmit to improve your score.'
-                    : 'Upload a ZIP/RAR archive or link your GitHub repo.',
+                    : 'Upload a ZIP archive or link your public GitHub repo.',
                 style:
                     TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6), fontSize: 13),
               ),
@@ -384,12 +400,12 @@ class _ProjectWorkspacePageState
                           size: 40, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
                       const SizedBox(height: 10),
                       Text(
-                        'Tap to select ZIP / RAR file',
+                        'Tap to select a ZIP file',
                         style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6), fontSize: 14),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Supported: .zip, .rar, .tar, .gz, .7z',
+                        'Supported: .zip, up to 20 MB',
                         style: TextStyle(
                             color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6), fontSize: 11),
                       ),

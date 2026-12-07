@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.wirapath" "\0"
-            VALUE "FileDescription", "wirapath" "\0"
+            VALUE "CompanyName", "com.proxima" "\0"
+            VALUE "FileDescription", "proxima" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "wirapath" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.wirapath. All rights reserved." "\0"
-            VALUE "OriginalFilename", "wirapath.exe" "\0"
-            VALUE "ProductName", "wirapath" "\0"
+            VALUE "InternalName", "proxima" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 com.proxima. All rights reserved." "\0"
+            VALUE "OriginalFilename", "proxima.exe" "\0"
+            VALUE "ProductName", "proxima" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

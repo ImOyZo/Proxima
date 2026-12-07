@@ -1,15 +1,37 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/providers/user_provider.dart';
 
-class SplashPage extends StatefulWidget {
+class SplashPage extends ConsumerStatefulWidget {
   const SplashPage({super.key});
 
   @override
-  State<SplashPage> createState() => _SplashPageState();
+  ConsumerState<SplashPage> createState() => _SplashPageState();
 }
 
-class _SplashPageState extends State<SplashPage>
+class _SplashPageState extends ConsumerState<SplashPage>
     with TickerProviderStateMixin {
+  /// Where to go once the animation ends; resolved while it plays.
+  late final Future<String> _destination;
+
+  /// A restored Firebase session skips onboarding and sign-in.
+  Future<String> _resolveDestination() async {
+    try {
+      final res = await ref
+          .read(apiServiceProvider)
+          .getCurrentUser()
+          .timeout(const Duration(seconds: 8));
+      final completed = res['result']?['onboarding_completed'] == true;
+      return completed ? '/home' : '/assessment';
+    } on TimeoutException {
+      // Slow or no network while signed in: the home screen copes with that.
+      return ref.read(apiServiceProvider).isSignedIn ? '/home' : '/onboarding';
+    } catch (_) {
+      return '/onboarding';
+    }
+  }
   late AnimationController _fadeController;
   late AnimationController _dissolveController;
   late Animation<double> _fadeAnimation;
@@ -52,6 +74,7 @@ class _SplashPageState extends State<SplashPage>
       curve: const Interval(0.5, 1.0, curve: Curves.easeOut),
     ));
 
+    _destination = _resolveDestination(); // checked while the logo animates
     _startAnimation();
   }
 
@@ -62,13 +85,14 @@ class _SplashPageState extends State<SplashPage>
 
     // Hold for a moment
     await Future.delayed(const Duration(milliseconds: 2500));
+    final destination = await _destination;
 
     // Phase 2: Dissolve & navigate
     _dissolveController.forward();
     await Future.delayed(const Duration(milliseconds: 1100));
 
     if (mounted) {
-      context.go('/onboarding');
+      context.go(destination);
     }
   }
 

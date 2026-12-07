@@ -64,7 +64,7 @@ class _PersonalInformationPageState extends ConsumerState<PersonalInformationPag
 
     setState(() => _isSaving = true);
     try {
-      await ref.read(apiServiceProvider).updateProfileSettings(
+      final res = await ref.read(apiServiceProvider).updateProfileSettings(
         userId: user.uid,
         firstName: _firstNameController.text.trim(),
         lastName: _lastNameController.text.trim(),
@@ -77,8 +77,10 @@ class _PersonalInformationPageState extends ConsumerState<PersonalInformationPag
       await ref.read(userProfileProvider.notifier).refreshProfile();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Changes saved successfully'),
+          SnackBar(
+            content: Text(res['email_change_pending'] == true
+                ? 'Changes saved. Confirm your new email using the link we sent to it.'
+                : 'Changes saved successfully'),
             behavior: SnackBarBehavior.floating,
           ),
         );

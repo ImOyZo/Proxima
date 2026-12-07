@@ -18,7 +18,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
     {
       "title": "Know Exactly Where You Stand",
       "description":
-          "Most IT grads apply blindly\nand wonder why they get rejected. \n\nSkillProof shows you the gap in minutes.",
+          "Most IT grads apply blindly\nand wonder why they get rejected. \n\nProxima shows you the gap in minutes.",
       "image": "assets/images/onboarding_1.svg",
     },
     {
@@ -28,7 +28,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
       "image": "assets/images/onboarding_2.svg",
     },
     {
-      "title": "SkillProof Shows You What to do Next",
+      "title": "Proxima Shows You What to do Next",
       "description":
           "You're not behind.\n You just haven't had the right mirror yet.",
       "image": "assets/images/onboarding_3.svg",
@@ -196,7 +196,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Text(
-              "Wirapath is where IT fresh graduates turn skill gaps into a validated proof.",
+              "Proxima is where IT fresh graduates turn skill gaps into a validated proof.",
               style: AppTextStyles.bodyMedium.copyWith(
                 color: const Color(0xFF6B7280),
                 height: 1.5,

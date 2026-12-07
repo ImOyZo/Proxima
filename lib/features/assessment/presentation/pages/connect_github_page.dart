@@ -138,7 +138,7 @@ class _ConnectGithubPageState extends ConsumerState<ConnectGithubPage> {
               ),
               const SizedBox(height: 12),
               Text(
-                "Link your GitHub so WiraPath can analyze your public repositories and tailor your readiness.",
+                "Link your GitHub so Proxima can analyze your public repositories and tailor your readiness.",
                 style: AppTextStyles.bodyMedium.copyWith(
                   color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
                 ),
@@ -201,7 +201,7 @@ class _ConnectGithubPageState extends ConsumerState<ConnectGithubPage> {
           ),
           child: _isLoading
               ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-              : const Text('Authorize Wirapath'),
+              : const Text('Authorize Proxima'),
         ),
         const SizedBox(height: 24),
         Center(
@@ -250,8 +250,8 @@ class _ConnectGithubPageState extends ConsumerState<ConnectGithubPage> {
         const SizedBox(height: 40),
         Text(
           _repoCount != null
-              ? "Your GitHub account has been successfully connected.\nWiraPath analyzed $_repoCount public repositories."
-              : "Your GitHub account has been successfully connected.\nWiraPath has begun analyzing your contributions.",
+              ? "Your GitHub account has been successfully connected.\nProxima analyzed $_repoCount public repositories."
+              : "Your GitHub account has been successfully connected.\nProxima has begun analyzing your contributions.",
           style: AppTextStyles.bodyMedium.copyWith(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6), height: 1.5),
           textAlign: TextAlign.center,
         ),

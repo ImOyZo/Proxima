@@ -75,3 +75,7 @@ env.json
 /android/app/google-services.json
 /ios/Runner/GoogleService-Info.plist
 /lib/firebase_options.dart
+
+# Python environment for ml/export_model.py (recreate with uv, see ml/README.md)
+/ml/.venv/
+__pycache__/

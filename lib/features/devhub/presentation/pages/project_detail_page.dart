@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/models/mini_project_model.dart';
 import '../../../../core/providers/user_provider.dart';
-import '../../../../core/services/api_service.dart';
 import '../../../../core/widgets/app_bottom_nav_bar.dart';
 
 class ProjectDetailPage extends ConsumerStatefulWidget {
@@ -78,12 +77,13 @@ class _ProjectDetailPageState extends ConsumerState<ProjectDetailPage> {
       final api = ref.read(apiServiceProvider);
       await api.startMiniProject(_project!.id);
       ref.invalidate(miniProjectsProvider);
+      ref.invalidate(dashboardSummaryProvider);
       await _fetchDetail();
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to start project: $e'),
+            content: Text('Failed to start project: ${e.toString().replaceFirst('Exception: ', '')}'),
             backgroundColor: Colors.red,
           ),
         );
@@ -375,7 +375,7 @@ class _ProjectDetailPageState extends ConsumerState<ProjectDetailPage> {
         bgColor = const Color(0xFFFEF3C7);
         textColor = const Color(0xFF92400E);
         icon = Icons.hourglass_empty;
-        label = 'Submitted — waiting for AI review';
+        label = 'Submitted — no AI review yet. Resubmit to get feedback.';
         break;
       default:
         bgColor = const Color(0xFFEFF6FF);
@@ -394,11 +394,13 @@ class _ProjectDetailPageState extends ConsumerState<ProjectDetailPage> {
         children: [
           Icon(icon, color: textColor, size: 18),
           const SizedBox(width: 8),
-          Text(label,
-              style: TextStyle(
-                  color: textColor,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500)),
+          Expanded(
+            child: Text(label,
+                style: TextStyle(
+                    color: textColor,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500)),
+          ),
         ],
       ),
     );

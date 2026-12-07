@@ -1,9 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/user_model.dart';
 import '../services/api_service.dart';
-import '../services/mock_db_service.dart';
-import '../models/initial_test_model.dart';
-import '../models/test_result_model.dart';
 import '../models/career_simulation_model.dart';
 import '../models/mini_project_model.dart';
 import '../models/transcript_screening_model.dart';
@@ -75,24 +72,12 @@ final authStateProvider = Provider<AsyncValue<UserModel?>>((ref) {
   return ref.watch(userProfileProvider);
 });
 
-final dbServiceProvider = Provider<MockDbService>((ref) {
-  return MockDbService(ref);
-});
-
-final initialTestsProvider = StreamProvider<List<InitialTestData>>((ref) {
-  return ref.watch(dbServiceProvider).getInitialTests();
-});
-
-final userTestResultsProvider = StreamProvider<List<TestResultData>>((ref) {
-  final userProfile = ref.watch(userProfileProvider).value;
-  if (userProfile == null) return Stream.value([]);
-  return ref.watch(dbServiceProvider).getTestResultsForUser(userProfile.uid);
-});
-
+/// The user's career-simulation sessions (Firestore, live), newest first.
 final userSimulationSessionsProvider = StreamProvider<List<CareerSimulationSession>>((ref) {
   final userProfile = ref.watch(userProfileProvider).value;
-  if (userProfile == null) return Stream.value([]);
-  return ref.watch(dbServiceProvider).getSimulationSessionsForUser(userProfile.uid);
+  final api = ref.watch(apiServiceProvider);
+  if (userProfile == null || !api.isSignedIn) return Stream.value(const []);
+  return api.simulationSessions();
 });
 
 // Dynamic dashboard summary from API

@@ -15,8 +15,10 @@
 //   '/initial-test/hcev' → Initial Test (UX Design)
 //   '/initial-test/test' → Initial Test (Testing)
 
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'firebase_options.dart';
 import 'core/theme/app_theme.dart';
 import 'features/splash/presentation/pages/splash_page.dart';
 import 'features/auth/presentation/pages/sign_in_page.dart';
@@ -35,9 +37,10 @@ import 'features/assessment/presentation/pages/connect_github_page.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
   runApp(
     const ProviderScope(
       child: DevApp(),
@@ -51,7 +54,7 @@ class DevApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: 'Wirapath - Dev',
+      title: 'Proxima - Dev',
       debugShowCheckedModeBanner: true, // banner ON supaya tahu ini mode dev
       theme: AppTheme.lightTheme,
       routerConfig: _devRouter,

@@ -165,11 +165,18 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     final readinessStr = hasAssessment ? '$readinessVal%' : '0%';
     final gapsStr =
         hasAssessment ? '${analytics['critical_gaps_count'] ?? 0}' : '0';
+    final skillRows = hasAssessment
+        ? [
+            for (final c in (analytics['categories'] as List? ?? const []))
+              Map<String, dynamic>.from(c as Map),
+          ]
+        : const <Map<String, dynamic>>[];
+    final assessmentCount =
+        hasAssessment ? (analytics['assessment_count'] as num? ?? 0).toInt() : 0;
 
     final miniProjects = ref.watch(miniProjectsProvider).value ?? [];
-    final testResults = ref.watch(userTestResultsProvider).value ?? [];
 
-    // Retrieve completed mini-projects (submitted or reviewed) and test results
+    // Completed mini-projects (submitted or reviewed)
     final completedProjects = miniProjects.where((p) => p.submissionStatus == 'submitted' || p.submissionStatus == 'reviewed').toList();
 
     // Helper functions for mapping:
@@ -238,29 +245,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       return 'CERT-WD L3';
     }
 
-    String getEquivalentCertForTest(String testId, String title) {
-      final id = testId.toLowerCase();
-      if (id.contains('test') || title.toLowerCase().contains('testing')) {
-        return 'Meta Front-End Developer (Module 5)';
-      } else if (id.contains('prog') || id.contains('code') || title.toLowerCase().contains('programming')) {
-        return 'Google Crash Course on Python';
-      } else if (id.contains('hcev') || id.contains('ux') || title.toLowerCase().contains('ux')) {
-        return 'Google UX Design (Module 1)';
-      } else if (id.contains('dtan') || id.contains('data') || title.toLowerCase().contains('data')) {
-        return 'Google Data Analytics (Module 1)';
-      }
-      return 'Google Career Certification';
-    }
-
-    String getCertCodeForTest(String testId, String title) {
-      final id = testId.toLowerCase();
-      if (id.contains('test') || title.toLowerCase().contains('testing')) return 'TEST L3';
-      if (id.contains('prog') || id.contains('code') || title.toLowerCase().contains('programming')) return 'PROG L3';
-      if (id.contains('hcev') || id.contains('ux') || title.toLowerCase().contains('ux')) return 'HCEV L3';
-      if (id.contains('dtan') || id.contains('data') || title.toLowerCase().contains('data')) return 'DTAN L3';
-      return 'CERT L3';
-    }
-
     String formatDate(DateTime? date) {
       if (date == null) return appTranslate(lang, 'common.recent');
       final months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -280,16 +264,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       );
     }
 
-    for (final test in testResults) {
-      certCards.add(
-        CompetitionCard(
-          title: test.testTitle,
-          equivalent: getEquivalentCertForTest(test.testId, test.testTitle),
-          code: getCertCodeForTest(test.testId, test.testTitle),
-          date: formatDate(test.submittedDate),
-        ),
-      );
-    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -308,7 +282,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             StatCard(value: gapsStr, label: appTranslate(lang, 'profile.stat_gaps')),
             StatCard(value: '${miniProjects.length}', label: appTranslate(lang, 'profile.stat_projects')),
             StatCard(
-                value: '${testResults.length}x', label: appTranslate(lang, 'profile.stat_tests')),
+                value: '${assessmentCount}x', label: appTranslate(lang, 'profile.stat_tests')),
           ],
         ),
         const SizedBox(height: 24),
@@ -404,45 +378,34 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 ),
               ),
               const SizedBox(height: 16),
-              SkillProgress(
-                title: 'Testing (Jest)',
-                percentage: 30,
-                code: 'TEST L3',
-                date: 'Mar 9, 2026',
-                progressColor: AppColors.error,
-              ),
-              SizedBox(height: 16),
-              SkillProgress(
-                title: 'Web Performance',
-                percentage: 55,
-                code: 'SINT L3',
-                date: 'Mar 5, 2026',
-                progressColor: AppColors.error,
-              ),
-              SizedBox(height: 16),
-              SkillProgress(
-                title: 'Accessibility',
-                percentage: 50,
-                code: 'USEV L2',
-                date: 'Mar 4, 2026',
-                progressColor: Color(0xFFF59E0B),
-              ),
-              SizedBox(height: 16),
-              SkillProgress(
-                title: 'State Management',
-                percentage: 85,
-                code: 'PROG-SM L3',
-                date: 'Mar 6, 2026',
-                progressColor: AppColors.success,
-              ),
-              SizedBox(height: 16),
-              SkillProgress(
-                title: 'React.js',
-                percentage: 80,
-                code: 'PROG-SM L3',
-                date: 'Mar 6, 2026',
-                progressColor: AppColors.success,
-              ),
+              // The newest score of each assessed category, colored against
+              // the required level for the user's target role.
+              if (skillRows.isEmpty)
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () => context.go('/readiness-center/initial-test'),
+                    icon: const Icon(Icons.assignment_outlined),
+                    label: Text(appTranslate(lang, 'home.take_initial')),
+                  ),
+                )
+              else
+                for (var i = 0; i < skillRows.length; i++) ...[
+                  if (i > 0) const SizedBox(height: 16),
+                  SkillProgress(
+                    title: skillRows[i]['name'] as String,
+                    percentage: (skillRows[i]['score'] as num).round(),
+                    code: skillRows[i]['code'] as String,
+                    date: formatDate(
+                      DateTime.tryParse(skillRows[i]['assessed_at'] as String? ?? '')?.toLocal(),
+                    ),
+                    progressColor: switch (skillRows[i]['status']) {
+                      'strong' => AppColors.success,
+                      'developing' => const Color(0xFFF59E0B),
+                      _ => AppColors.error,
+                    },
+                  ),
+                ],
             ],
           ),
         ),

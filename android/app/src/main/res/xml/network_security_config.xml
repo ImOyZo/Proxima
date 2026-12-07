@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Release and profile builds: HTTPS only, and only certificates from the
+     system's trusted CAs, so a CA certificate installed by the user (or by
+     malware or a proxy) can't be used to read or change the app's traffic.
+     Debug builds use src/debug/res/xml/network_security_config.xml instead. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

@@ -780,7 +780,7 @@ class _AssessmentPageState extends ConsumerState<AssessmentPage> {
           ),
           const SizedBox(height: 16),
           Text(
-            "Connecting your GitHub gives Wirapath a real picture of your coding experience.\n\nNot just what you say you know, but what you've actually shipped.",
+            "Connecting your GitHub gives Proxima a real picture of your coding experience.\n\nNot just what you say you know, but what you've actually shipped.",
             style: AppTextStyles.bodyMedium.copyWith(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6), height: 1.5),
             textAlign: TextAlign.center,
           ),

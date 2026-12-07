@@ -56,7 +56,11 @@ class _JobdeskAnalyzerPageState extends ConsumerState<JobdeskAnalyzerPage> {
       final res = await ref.read(apiServiceProvider).analyzeJobDescription(text);
       setState(() => _result = res);
     } catch (e) {
-      setState(() => _error = appTranslate(ref.read(languageProvider), 'jobdesk.error_invalid'));
+      // Too-short input and "AI unavailable" come back as readable messages.
+      final message = e.toString().replaceFirst('Exception: ', '');
+      setState(() => _error = message.contains('job description') || message.contains('AI')
+          ? message
+          : appTranslate(ref.read(languageProvider), 'jobdesk.error_invalid'));
     } finally {
       if (mounted) setState(() => _loading = false);
     }

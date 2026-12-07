@@ -345,7 +345,7 @@ class _IntegrationsPageState extends ConsumerState<IntegrationsPage> {
           ),
           const SizedBox(height: 16),
           Text(
-            'Your GitHub account is connected. WiraPath analyzes your public '
+            'Your GitHub account is connected. Proxima analyzes your public '
             'repositories to keep your readiness score up to date.',
             style: AppTextStyles.bodyMedium.copyWith(
               color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),

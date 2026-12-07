@@ -6,9 +6,8 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/providers/user_provider.dart';
 import '../../../../core/providers/language_provider.dart';
-import '../../../../core/models/career_simulation_model.dart';
 import '../../../../core/models/chat_message_model.dart';
-import '../../../../core/services/openrouter_service.dart';
+import '../../../../core/services/llm_service.dart';
 import '../widgets/chat_bubble.dart';
 import '../widgets/voice_chat_bubble.dart';
 import '../widgets/simulation_option_card.dart';
@@ -22,7 +21,7 @@ import '../widgets/recommendation_card.dart';
 import 'voice_mode_page.dart';
 import 'job_analysis_page.dart';
 import '../../data/models/job_analysis_response.dart';
-import '../../data/services/job_analysis_api_service.dart';
+import '../../data/services/job_analysis_service.dart';
 import '../widgets/webcam_helper.dart';
 
 enum SimulationState {
@@ -50,6 +49,7 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
   final ScrollController _scrollController = ScrollController();
   SimulationState _currentState = SimulationState.initial;
   String _currentSessionId = "";
+  bool _warnedAiUnavailable = false;
   bool _isResponding = false;
   bool _cameraActive = true;
   bool _micMuted = false;
@@ -92,7 +92,7 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
     return '$m:$sec';
   }
 
-  final _apiService = JobAnalysisApiService();
+  final _skillService = JobAnalysisService();
   bool _isAnalyzing = false;
   String? _errorMessage;
   JobAnalysisResponse? _analysisResult;
@@ -140,7 +140,7 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
     });
 
     try {
-      final result = await _apiService.predictRequiredSkills(jobTitle);
+      final result = await _skillService.predictRequiredSkills(jobTitle);
       setState(() {
         _analysisResult = result;
       });
@@ -193,9 +193,9 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
   }
 
   /// Build a full job analysis from REAL sources and open the analysis page:
-  ///   1. our HF skill model (`predictRequiredSkills`) for the required skills
+  ///   1. our on-device skill model (`predictRequiredSkills`) for the required skills
   ///      and the candidate's matched/missing breakdown, and
-  ///   2. the OpenRouter LLM (`analyzeJobMeta`) for the job description, salary
+  ///   2. the Claude LLM (`analyzeJobMeta`) for the job description, salary
   ///      range and concrete learning recommendations.
   /// This replaces the previous hardcoded [JobAnalysisData] so both the job
   /// cards and the custom search produce dynamic, model-driven results.
@@ -211,8 +211,8 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
     });
 
     try {
-      // 1. Required skills from our HF model.
-      final prediction = await _apiService.predictRequiredSkills(jobTitle);
+      // 1. Required skills from the on-device model.
+      final prediction = await _skillService.predictRequiredSkills(jobTitle);
       final predicted = prediction.skills;
 
       final requiredSkills = <SkillTag>[];
@@ -244,8 +244,8 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
           ? ((matchedCount / total) * 100).round()
           : prediction.matchedJobSimilarityPct.round();
 
-      // 2. LLM enrichment via the provided OpenRouter key.
-      final meta = await OpenRouterService.instance.analyzeJobMeta(
+      // 2. LLM enrichment (provider set in env.json).
+      final meta = await LlmService.instance.analyzeJobMeta(
         jobTitle: jobTitle,
         company: company,
         requiredSkills: predicted.map((e) => e.skill).toList(),
@@ -394,31 +394,17 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
         _showResultSheet(report);
       }
     } catch (e) {
+      // No made-up report: the session stays open so the user can retry.
       debugPrint('End simulation error: $e');
       if (!mounted) return;
-
-      // English Interview fallback: show mock report in full-page mode
-      if (_currentState == SimulationState.englishInterviewChat) {
-        final fallbackReport = <String, dynamic>{
-          'is_passed': true,
-          'score': 85,
-          'feedback':
-              '### Review\nYour answers demonstrated excellent understanding of distributed system architecture at Gojek\'s scale.\n\n### Strengths\n- Clearly designed concurrent allocation queue using Go channels and Kafka.\n- Addressed CAP theorem tradeoffs using eventual consistency and geohashing indices.\n\n### Weaknesses & Improvements\n- Try to detail specific database locking models (e.g. optimistic concurrency control vs pessimistic).'
-        };
-        setState(() {
-          _englishInterviewReport = fallbackReport;
-          _isEnding = false;
-        });
-      } else {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(appTranslate(
-                  ref.read(languageProvider), 'simulation.failed_eval')),
-            ),
-          );
-        }
-      }
+      final message = e.toString().replaceFirst('Exception: ', '');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message.contains('AI') || message.contains('question')
+              ? message
+              : appTranslate(ref.read(languageProvider), 'simulation.failed_eval')),
+        ),
+      );
     } finally {
       if (mounted && _englishInterviewReport == null) {
         setState(() => _isEnding = false);
@@ -620,7 +606,7 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
     });
   }
 
-  // Helper to start a new simulation session via backend API
+  // Starts a session (saved in Firestore with its opening message).
   Future<void> _startNewSession({
     required String type,
     required String companyName,
@@ -629,69 +615,16 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
     required String initialBotMessage,
     required SimulationState targetState,
   }) async {
-    final userProfile = ref.read(userProfileProvider).value;
-    final uid = userProfile?.uid ?? 'guest';
-    final dbService = ref.read(dbServiceProvider);
-    final api = ref.read(apiServiceProvider);
-
     try {
-      // 1. Try to create session via backend API for live AI
-      String sessionId;
-      String firstBotMessage = initialBotMessage;
-      try {
-        final apiType = (type == 'recruiter' || type == 'salary') ? type : 'recruiter';
-        final result = await api.startSimulation(
-          apiType,
-          companyName: companyName,
-          role: role,
-          scenario: initialBotMessage,
-        );
-        // Backend shape: { simulation: {id,...}, firstMessage: {text,...} }
-        sessionId = (result['simulation'] as Map?)?['id']?.toString() ??
-            result['id']?.toString() ??
-            result['session_id']?.toString() ??
-            '';
-        if (sessionId.isEmpty) {
-          throw Exception('No simulation id in start response');
-        }
-        // Use the AI opening message if returned
-        final firstMsg = (result['firstMessage'] as Map?)?['text']?.toString();
-        if (firstMsg != null && firstMsg.isNotEmpty) {
-          firstBotMessage = firstMsg;
-        } else if (result['opening_message'] != null) {
-          firstBotMessage = result['opening_message'].toString();
-        } else if (result['messages'] is List && (result['messages'] as List).isNotEmpty) {
-          firstBotMessage = (result['messages'] as List).last['text']?.toString() ?? initialBotMessage;
-        }
-      } catch (apiErr) {
-        debugPrint('API startSimulation failed (using local Firestore): $apiErr');
-        // Fallback: create locally in Firestore
-        final session = CareerSimulationSession(
-          id: '',
-          userId: uid,
-          type: type,
-          companyName: companyName,
-          role: role,
-          level: level,
-          status: 'active',
-          createdAt: DateTime.now(),
-          updatedAt: DateTime.now(),
-        );
-        sessionId = await dbService.createSimulationSession(session);
-      }
-
-      // 2. Mirror initial message to local Firestore for history stream
-      if (sessionId.isNotEmpty) {
-        await dbService.addChatMessage(
-          sessionId,
-          ChatMessage(
-            id: '',
-            sender: 'ai',
-            text: firstBotMessage,
-            timestamp: DateTime.now(),
-          ),
-        );
-      }
+      final result = await ref.read(apiServiceProvider).startSimulation(
+            type,
+            companyName: companyName,
+            role: role,
+            level: level,
+            scenario: initialBotMessage,
+            englishOnly: targetState == SimulationState.englishInterviewChat,
+          );
+      final sessionId = (result['simulation'] as Map)['id'].toString();
 
       _countdownTimer?.cancel();
       setState(() {
@@ -701,11 +634,13 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
         _isEnding = false;
       });
     } catch (e) {
-      debugPrint("Error starting simulation session: $e");
+      debugPrint('Error starting simulation session: $e');
+      _showError(e);
     }
   }
 
-  // Handle message send — calls backend API for real AI reply
+  // Sends the candidate's message; the reply is generated and saved by
+  // ApiService, and both appear through the Firestore message stream.
   Future<void> _sendMessage(String text) async {
     if (text.trim().isEmpty || _currentSessionId.isEmpty || _isResponding) return;
     if (_isEnding) return;
@@ -715,110 +650,46 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
       _startCountdown();
     }
 
-    final dbService = ref.read(dbServiceProvider);
-    final api = ref.read(apiServiceProvider);
-
+    _chatController.clear();
+    setState(() => _isResponding = true);
+    _scrollToBottom();
     try {
-      // 1. Save user message locally for instant display
-      await dbService.addChatMessage(
-        _currentSessionId,
-        ChatMessage(
-          id: '',
-          sender: 'user',
-          text: text,
-          timestamp: DateTime.now(),
-        ),
-      );
-
-      _chatController.clear();
-      _scrollToBottom();
-
-      setState(() => _isResponding = true);
-
-      // 2. Call backend API for real AI response
-      String botReply;
-      try {
-        final result = await api.sendSimulationMessage(_currentSessionId, text);
-        // Backend shape: { botMessage: {text,...} }
-        final botMsg = (result['botMessage'] as Map?)?['text']?.toString();
-        if (botMsg != null && botMsg.isNotEmpty) {
-          botReply = botMsg;
-        } else if (result['reply'] != null) {
-          botReply = result['reply'].toString();
-        } else if (result['message'] != null) {
-          botReply = result['message'].toString();
-        } else if (result['text'] != null) {
-          botReply = result['text'].toString();
-        } else {
-          botReply = "That's a great point! Let's explore this further.";
-        }
-      } catch (apiErr) {
-        debugPrint('API sendSimulationMessage failed (using direct LLM): $apiErr');
-        // Fallback: call the LLM (OpenRouter) directly so the mentor still
-        // gives a real, context-aware reply instead of a canned response.
-        final llmReply = await _generateLlmReply(dbService, text);
-        if (llmReply != null && llmReply.isNotEmpty) {
-          botReply = llmReply;
-        } else {
-          botReply = _currentState == SimulationState.salaryChat
-              ? "I hear you. Let's keep this productive — what figure are you aiming for, and what value or market data supports it?"
-              : "Thanks for sharing that. Could you walk me through your reasoning in a bit more detail?";
-        }
+      final result = await ref.read(apiServiceProvider).sendSimulationMessage(_currentSessionId, text);
+      if (result['from_ai'] == false && !_warnedAiUnavailable && mounted) {
+        _warnedAiUnavailable = true;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(appTranslate(ref.read(languageProvider), 'simulation.ai_unavailable'))),
+        );
       }
-
-      // 3. Mirror AI reply to Firestore for history stream
-      await dbService.addChatMessage(
-        _currentSessionId,
-        ChatMessage(
-          id: '',
-          sender: 'ai',
-          text: botReply,
-          timestamp: DateTime.now(),
-        ),
-      );
-
+    } catch (e) {
+      debugPrint('Error sending message: $e');
+      _showError(e);
+    } finally {
       if (mounted) {
         setState(() => _isResponding = false);
         _scrollToBottom();
       }
-    } catch (e) {
-      debugPrint("Error sending message: $e");
-      if (mounted) {
-        setState(() => _isResponding = false);
-      }
     }
   }
 
-  /// Build conversation history from the local store and ask OpenRouter for the
-  /// next AI mentor reply. Returns null on failure so the caller can fall back.
-  Future<String?> _generateLlmReply(dynamic dbService, String latestUserText) async {
-    try {
-      final history = dbService.getSessionMessagesSync(_currentSessionId) as List<ChatMessage>;
-      final messages = <Map<String, String>>[];
-      for (final m in history) {
-        messages.add({
-          'role': m.sender == 'ai' ? 'assistant' : 'user',
-          'content': m.text,
-        });
-      }
-      // Ensure the latest user message is present (it is saved before this call,
-      // but guard against any ordering edge cases).
-      if (messages.isEmpty || messages.last['content'] != latestUserText) {
-        messages.add({'role': 'user', 'content': latestUserText});
-      }
+  void _showError(Object e) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+    );
+  }
 
-      final systemPrompt = _currentState == SimulationState.salaryChat
-          ? OpenRouterService.salarySystemPrompt()
-          : OpenRouterService.interviewerSystemPrompt();
+  // One Firestore listener per session: StreamBuilder must get the same
+  // stream on every rebuild (the countdown rebuilds every second).
+  Stream<List<ChatMessage>>? _chatStream;
+  String _chatStreamSessionId = '';
 
-      return await OpenRouterService.instance.chat(
-        systemPrompt: systemPrompt,
-        messages: messages,
-      );
-    } catch (e) {
-      debugPrint('Direct LLM reply failed: $e');
-      return null;
+  Stream<List<ChatMessage>> _chatMessages() {
+    if (_chatStream == null || _chatStreamSessionId != _currentSessionId) {
+      _chatStreamSessionId = _currentSessionId;
+      _chatStream = ref.read(apiServiceProvider).simulationMessages(_currentSessionId);
     }
+    return _chatStream!;
   }
 
   // Show past sessions in bottom sheet
@@ -1530,10 +1401,8 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
       return const Center(child: CircularProgressIndicator());
     }
 
-    final dbService = ref.watch(dbServiceProvider);
-
     return StreamBuilder<List<ChatMessage>>(
-      stream: dbService.getChatMessages(_currentSessionId),
+      stream: _chatMessages(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
@@ -2146,10 +2015,8 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
       return _buildEnglishInterviewLoading(isDark);
     }
 
-    final dbService = ref.watch(dbServiceProvider);
-
     return StreamBuilder<List<ChatMessage>>(
-      stream: dbService.getChatMessages(_currentSessionId),
+      stream: _chatMessages(),
       builder: (ctx, snapshot) {
         final messages = snapshot.data ?? [];
 

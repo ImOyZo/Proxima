@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/providers/user_provider.dart';
+import '../../../../core/screening/document_text.dart';
 
 class CvScreeningPage extends ConsumerStatefulWidget {
   const CvScreeningPage({super.key});
@@ -29,7 +30,8 @@ class _CvScreeningPageState extends ConsumerState<CvScreeningPage> {
     try {
       final picked = await FilePicker.pickFiles(
         type: FileType.custom,
-        allowedExtensions: ['pdf', 'docx', 'doc'],
+        // Read on the device: PDF and DOCX only.
+        allowedExtensions: ['pdf', 'docx'],
         allowMultiple: false,
         withData: true,
       );
@@ -70,7 +72,11 @@ class _CvScreeningPageState extends ConsumerState<CvScreeningPage> {
       context.push('/cv-screening-result', extra: result);
     } catch (e) {
       debugPrint('CV analyze error: $e');
-      _showSnack('Analysis failed. Please try again.');
+      // Unreadable file / AI unavailable messages are written for the user.
+      final message = e.toString().replaceFirst('Exception: ', '');
+      _showSnack(e is DocumentException || message.contains('AI')
+          ? message
+          : 'Analysis failed. Please try again.');
     } finally {
       if (mounted) setState(() => _analyzing = false);
     }

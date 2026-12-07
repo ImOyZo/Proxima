@@ -1,6 +1,8 @@
-# Wirapath — Your Path to Success
+# Proxima
 
-Wirapath is a Flutter mobile application built for the **Wirakarsa MBKM program**, designed to help students evaluate their tech-readiness, practice coding projects, and prepare for internship-level roles. It features a polished, multi-screen experience with skill assessments, a developer hub, CV screening, and simulation flows.
+Proxima is a Flutter mobile application designed to help students evaluate their tech-readiness, practice coding projects, and prepare for internship-level roles. It features a polished, multi-screen experience with skill assessments, a developer hub, CV screening, and simulation flows.
+
+Proxima started as **Wirapath**, built by the Wirapath team for the **MBKM Wirakarsa program**. It now runs standalone on Firebase, with the AI features on-device or through your own LLM API key.
 
 ---
 
@@ -21,18 +23,14 @@ Track and improve readiness for internship roles through structured tests:
 - **Data Analysis Test** — Task-based data analysis challenges with review.
 - **UX Design Test** — UX/UI design challenges with review.
 - **Testing Test** — Software QA & testing challenges with review.
-- **CV Screening** — Upload and get AI-powered CV analysis with results page.
+- **CV & Transcript Screening** — Upload a PDF or Word file; the text is read on the device and scored by the AI against a fixed rubric. Only the result is saved.
+- **Job Description Analyzer** — Paste a job post to see how your measured skills match it.
 
 ### 💻 DevHub
-Hands-on coding project challenges to build a portfolio:
-- **React Testing Fundamentals** — Testing patterns for React apps.
-- **CSS Responsive Mastery** — Responsive layout and CSS challenges.
-- **React Component Basics** — Core React component design tasks.
-- **Async JavaScript Mastery** — Promises, async/await, and event loop challenges.
-- Each project has a dedicated **detail page**, a **code submission flow**, and a **result view**.
+19 mini projects across Frontend, Backend, Data Science, UI/UX and Flutter, recommended from your skill gaps. Submit a `.zip` or a public GitHub repository and get an AI review against the project's criteria.
 
 ### 🎮 Simulation
-Simulated internship scenarios to practice real-world tasks.
+Interview and salary-negotiation role-play with an AI interviewer. Sessions are saved to your account and end with a rubric-based evaluation (pass mark 70).
 
 ### 👤 Profile
 Full user account management:
@@ -55,7 +53,9 @@ Full user account management:
 | **Navigation** | [Go Router](https://pub.dev/packages/go_router) `^15.1.2` |
 | **UI** | Material 3, [Google Fonts](https://pub.dev/packages/google_fonts) (Poppins), [Flutter SVG](https://pub.dev/packages/flutter_svg) |
 | **Networking** | [http](https://pub.dev/packages/http) `^1.2.0` |
-| **Backend** | Firebase (see `firebase.json`) |
+| **Backend** | Firebase Authentication + Cloud Firestore (rules in `firestore.rules`); no custom server |
+| **AI** | Gemini by default; Groq, OpenRouter, Ollama or Claude via `env.json` (`lib/core/services/llm_service.dart`) |
+| **Documents** | [syncfusion_flutter_pdf](https://pub.dev/packages/syncfusion_flutter_pdf) (PDF text, Syncfusion Community License), [archive](https://pub.dev/packages/archive) (DOCX / zip) |
 | **Architecture** | Feature-based folder structure |
 
 ---
@@ -120,13 +120,28 @@ lib/
    - Android: place `google-services.json` in `android/app/`
    - iOS: place `GoogleService-Info.plist` in `ios/Runner/`
 
+5. **Add your local secrets** (never committed):
+   ```bash
+   cp env.example.json env.json   # then paste your API key into env.json
+   flutter run --dart-define-from-file=env.json
+   ```
+   `LLM_PROVIDER` can be `gemini` (default, free key at aistudio.google.com),
+   `groq`, `openrouter`, `ollama` (local, no key) or `claude`. Optional:
+   `LLM_MODEL` and `LLM_BASE_URL` override the provider's defaults (see
+   `lib/core/services/llm_service.dart`). Without a key the app still runs:
+   AI features say they are unavailable instead of showing made-up scores,
+   and the simulation interviewer falls back to standard questions.
+
+   For testing without spending the Gemini free quota, use Groq's free tier:
+   `"LLM_PROVIDER": "groq"` with a key from console.groq.com.
+
 ---
 
 ## 🏃 Running the Project
 
 **Debug mode:**
 ```bash
-flutter run
+flutter run --dart-define-from-file=env.json
 ```
 
 **Development entry point (with mock data):**
@@ -137,12 +152,48 @@ flutter run -t lib/main_dev.dart
 **Release builds:**
 
 ```bash
-# Android
-flutter build apk --release
+# Android: R8-shrunk, Dart code obfuscated, symbols kept out of the APK
+flutter build apk --release --obfuscate --split-debug-info=build/symbols --dart-define-from-file=env.json
 
 # iOS
 flutter build ios --release
 ```
+
+Android release builds are signed with the key named in `android/key.properties`
+(gitignored; the keystore is kept outside the project). Without that file the
+build falls back to the public debug key and prints a warning: don't
+distribute such an APK. Keep `build/symbols` to read obfuscated crash stack
+traces (`flutter symbolize`).
+
+---
+
+## 🔒 Security
+
+- **Data access:** Firestore rules deny everything by default. Each user can
+  only read and write documents under `users/{their uid}`, and every write is
+  checked for allowed fields, types, sizes and server timestamps. Assessment,
+  screening and chat histories are append-only; a finished simulation can't be
+  changed.
+- **AI input is untrusted:** CVs, transcripts, job posts, project files and
+  chat messages are wrapped in a random, unguessable tag and the model is told
+  to treat them as data. Scores are summed from capped rubric parts instead of
+  trusting a number the model writes, and an injection attempt caps the score
+  at 50 (`lib/core/ai/ai_guard.dart`). If the AI is down, no fake score is
+  shown.
+- **Uploaded files:** the format is checked from the file's bytes, not its
+  name; size, page, entry and character limits stop huge or zip-bomb files;
+  parsing runs in a background isolate.
+- **Data minimisation:** documents are read on the device and never stored;
+  the candidate's name is not sent to the AI, and emails and phone numbers are
+  masked first.
+- **Android:** own release signing key; R8 and Dart obfuscation; no backups or
+  device transfers of app data; HTTPS only with system CAs only (debug builds
+  additionally allow the local Ollama host and user CAs for testing); no
+  `debugPrint` output in release builds.
+- **Known limitation:** the LLM API key is compiled into the app, so anyone
+  with the APK can extract it. Restrict the key to the Generative Language API
+  and cap its quota; the real fix is to call the model through a server or
+  Firebase AI Logic with App Check.
 
 ---
 
@@ -174,8 +225,8 @@ flutter test
 
 ## 📄 License
 
-This project is developed for the **MBKM Wirakarsa program** and is set to `publish_to: none`. All rights reserved by the Wirapath Team.
+Based on Wirapath, developed by the Wirapath team for the **MBKM Wirakarsa program**. The package is set to `publish_to: none`.
 
 ---
 
-Built with ❤️ by the **Wirapath Team**
+Built on the work of the **Wirapath Team** ❤️

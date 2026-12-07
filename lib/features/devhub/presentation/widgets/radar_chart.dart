@@ -1,137 +1,138 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
-/// --- CUSTOM PAINTER UNTUK SKILL MAP (RADAR CHART) ---
+/// One axis of the skill radar.
+class RadarPoint {
+  final String label;
+
+  /// Current level, 0..1.
+  final double value;
+
+  /// Level the target role requires, 0..1.
+  final double target;
+
+  /// Dot colour (status: strong / developing / critical).
+  final Color color;
+
+  const RadarPoint({
+    required this.label,
+    required this.value,
+    required this.target,
+    required this.color,
+  });
+}
+
+/// Skill map radar chart: the filled shape is the user's current level per
+/// skill, the outline is what their target role requires. Needs at least
+/// three points.
 class RadarChartPainter extends CustomPainter {
+  final List<RadarPoint> points;
+  final Color fillColor;
+  final Color targetColor;
+  final Color gridColor;
+  final Color labelColor;
+
+  RadarChartPainter({
+    required this.points,
+    this.fillColor = Colors.blue,
+    this.targetColor = const Color(0xFFF59E0B),
+    Color? gridColor,
+    this.labelColor = const Color(0xFF94A3B8),
+  }) : gridColor = gridColor ?? Colors.blue.withValues(alpha: 0.1);
+
+  static String _wrap(String label) {
+    if (label.length <= 10 || !label.contains(' ')) return label;
+    final i = label.indexOf(' ');
+    return '${label.substring(0, i)}\n${label.substring(i + 1)}';
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
+    final n = points.length;
+    if (n < 3) return;
     final center = Offset(size.width / 2, size.height / 2);
     final radius = math.min(size.width, size.height) / 2.8;
+    double angle(int j) => j * 2 * math.pi / n - math.pi / 2;
+    Offset at(int j, double r) =>
+        Offset(center.dx + r * math.cos(angle(j)), center.dy + r * math.sin(angle(j)));
 
-    final List<String> labels = [
-      "Testing\n(Jest)",
-      "Web\nPerformance",
-      "Accessibility",
-      "State\nManagement",
-      "React.js",
-      "CSS",
-    ];
+    Path polygon(double Function(int j) r) {
+      final path = Path()..moveTo(at(0, r(0)).dx, at(0, r(0)).dy);
+      for (var j = 1; j < n; j++) {
+        final p = at(j, r(j));
+        path.lineTo(p.dx, p.dy);
+      }
+      return path..close();
+    }
 
-    final List<Color> dotColors = [
-      const Color(0xFFD32F2F), // Testing
-      const Color(0xFFD32F2F), // Web Performance
-      const Color(0xFFF57F17), // Accessibility
-      const Color(0xFF388E3C), // State Management
-      const Color(0xFF388E3C), // React.js
-      const Color(0xFF388E3C), // CSS
-    ];
-
-    // Persentase skill berdasarkan gambar (dummy values agar mirip visualnya)
-    final List<double> values = [0.3, 0.15, 0.5, 0.85, 0.8, 0.83];
-
-    final linePaint = Paint()
-      ..color = Colors.blue.withOpacity(0.1)
+    final gridPaint = Paint()
+      ..color = gridColor
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.0;
 
-    // 1. Gambar Jaring Heksagon (Web)
+    // Grid rings at 20, 40, 60, 80 and 100%, and spokes.
     for (var i = 1; i <= 5; i++) {
-      final currentRadius = radius * (i / 5);
-      final path = Path();
-      for (var j = 0; j < 6; j++) {
-        final angle = (j * 60) * math.pi / 180 - (math.pi / 2);
-        final x = center.dx + currentRadius * math.cos(angle);
-        final y = center.dy + currentRadius * math.sin(angle);
-        if (j == 0) {
-          path.moveTo(x, y);
-        } else {
-          path.lineTo(x, y);
-        }
-      }
-      path.close();
-      canvas.drawPath(path, linePaint);
+      canvas.drawPath(polygon((_) => radius * i / 5), gridPaint);
+    }
+    for (var j = 0; j < n; j++) {
+      canvas.drawLine(center, at(j, radius), gridPaint);
     }
 
-    // 2. Gambar Garis Penghubung Tengah
-    for (var j = 0; j < 6; j++) {
-      final angle = (j * 60) * math.pi / 180 - (math.pi / 2);
-      final x = center.dx + radius * math.cos(angle);
-      final y = center.dy + radius * math.sin(angle);
-      canvas.drawLine(center, Offset(x, y), linePaint);
-    }
+    double clamp01(double v) => v.isNaN ? 0 : v.clamp(0.0, 1.0);
 
-    // 3. Gambar Area Skill (Biru Transparan)
-    final skillPath = Path();
-    final skillPaint = Paint()
-      ..color = Colors.blue.withOpacity(0.4)
-      ..style = PaintingStyle.fill;
+    // Current level.
+    final current = polygon((j) => radius * clamp01(points[j].value));
+    canvas.drawPath(
+        current,
+        Paint()
+          ..color = fillColor.withValues(alpha: 0.35)
+          ..style = PaintingStyle.fill);
+    canvas.drawPath(
+        current,
+        Paint()
+          ..color = fillColor.withValues(alpha: 0.8)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5);
 
-    for (var j = 0; j < 6; j++) {
-      final angle = (j * 60) * math.pi / 180 - (math.pi / 2);
-      final valRadius = radius * values[j];
-      final x = center.dx + valRadius * math.cos(angle);
-      final y = center.dy + valRadius * math.sin(angle);
-      if (j == 0) {
-        skillPath.moveTo(x, y);
-      } else {
-        skillPath.lineTo(x, y);
-      }
-    }
-    skillPath.close();
-    canvas.drawPath(skillPath, skillPaint);
+    // Required level.
+    canvas.drawPath(
+        polygon((j) => radius * clamp01(points[j].target)),
+        Paint()
+          ..color = targetColor
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5);
 
-    // 4. Gambar Label & Dot Berwarna
-    for (var j = 0; j < 6; j++) {
-      final angle = (j * 60) * math.pi / 180 - (math.pi / 2);
-      final labelRadius = radius + 25;
-      final x = center.dx + labelRadius * math.cos(angle);
-      final y = center.dy + labelRadius * math.sin(angle);
+    // Status dots and labels.
+    for (var j = 0; j < n; j++) {
+      final dotPos = at(j, radius + 10);
+      canvas.drawCircle(dotPos, 4, Paint()..color = points[j].color);
 
-      // Gambar Dot
-      final dotPaint = Paint()..color = dotColors[j];
-      final dotPos = Offset(
-        center.dx + (radius + 10) * math.cos(angle),
-        center.dy + (radius + 10) * math.sin(angle),
-      );
-      canvas.drawCircle(dotPos, 4, dotPaint);
-
-      // Gambar Teks Label
       final textPainter = TextPainter(
         text: TextSpan(
-          text: labels[j],
-          style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10),
+          text: _wrap(points[j].label),
+          style: TextStyle(color: labelColor, fontSize: 10),
         ),
         textDirection: TextDirection.ltr,
         textAlign: TextAlign.center,
-      )..layout();
-      
-      double textX = dotPos.dx;
-      double textY = dotPos.dy;
+      )..layout(maxWidth: 90);
 
-      // Horizontal alignment
-      if (math.cos(angle) > 0.1) {
-        textX += 10; // push to the right
-      } else if (math.cos(angle) < -0.1) {
-        textX -= textPainter.width + 10; // push to the left
+      final cos = math.cos(angle(j));
+      final sin = math.sin(angle(j));
+      var textX = dotPos.dx;
+      var textY = dotPos.dy;
+
+      if (cos > 0.1) {
+        textX += 8;
+      } else if (cos < -0.1) {
+        textX -= textPainter.width + 8;
       } else {
-        textX -= textPainter.width / 2; // center horizontally
+        textX -= textPainter.width / 2;
       }
 
-      // Vertical alignment
-      if (math.sin(angle) > 0.1) {
-        if (math.cos(angle).abs() < 0.1) {
-          textY += 10; // push down for bottom dot
-        } else {
-          textY = dotPos.dy - textPainter.height / 2 + 4; // center vertically with slight offset
-        }
-      } else if (math.sin(angle) < -0.1) {
-        if (math.cos(angle).abs() < 0.1) {
-          textY -= textPainter.height + 10; // push up for top dot
-        } else {
-          textY = dotPos.dy - textPainter.height / 2 - 4; // center vertically with slight offset
-        }
+      if (cos.abs() <= 0.1) {
+        textY += sin > 0 ? 8 : -(textPainter.height + 8);
       } else {
-        textY -= textPainter.height / 2; // center vertically
+        textY -= textPainter.height / 2;
       }
 
       textPainter.paint(canvas, Offset(textX, textY));
@@ -139,5 +140,8 @@ class RadarChartPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant RadarChartPainter oldDelegate) =>
+      oldDelegate.points != points ||
+      oldDelegate.fillColor != fillColor ||
+      oldDelegate.labelColor != labelColor;
 }

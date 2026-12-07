@@ -1,0 +1,27 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "proxima-f2982",
+          "appId": "1:44054385642:android:f3a79b80848cff95909893",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "proxima-f2982",
+          "configurations": {
+            "android": "1:44054385642:android:f3a79b80848cff95909893",
+            "ios": "1:44054385642:ios:065bec1ec14f1c6a909893",
+            "web": "1:44054385642:web:b1a3cd9f8cde43ea909893"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  }
+}

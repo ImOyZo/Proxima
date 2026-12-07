@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/constants/app_info.dart';
 import '../../../../core/theme/app_text_styles.dart';
 
 /// Terms & Conditions screen.
@@ -14,14 +15,14 @@ class TermsConditionsPage extends StatelessWidget {
     _TermsSection(
       title: '1. Acceptance of Terms',
       body:
-          'By creating an account or using Wirapath, you agree to be bound by '
+          'By creating an account or using Proxima, you agree to be bound by '
           'these Terms & Conditions. If you do not agree with any part of these '
           'terms, please do not use the application.',
     ),
     _TermsSection(
       title: '2. Use of the Service',
       body:
-          'Wirapath provides career-readiness tools, skill assessments, mini '
+          'Proxima provides career-readiness tools, skill assessments, mini '
           'projects, and simulations for educational purposes. You agree to use '
           'the service only for lawful purposes and not to misuse, disrupt, or '
           'attempt to gain unauthorized access to any part of the platform.',
@@ -38,7 +39,7 @@ class TermsConditionsPage extends StatelessWidget {
       title: '4. User Content',
       body:
           'Documents, code, and other materials you upload remain yours. By '
-          'uploading them, you grant Wirapath permission to process and analyze '
+          'uploading them, you grant Proxima permission to process and analyze '
           'this content solely to provide and improve the service.',
     ),
     _TermsSection(
@@ -50,7 +51,7 @@ class TermsConditionsPage extends StatelessWidget {
     _TermsSection(
       title: '6. Limitation of Liability',
       body:
-          'Wirapath is provided "as is" without warranties of any kind. '
+          'Proxima is provided "as is" without warranties of any kind. '
           'Assessment results and recommendations are informational and do not '
           'guarantee any particular career outcome.',
     ),
@@ -65,7 +66,7 @@ class TermsConditionsPage extends StatelessWidget {
       title: '8. Contact',
       body:
           'For questions about these Terms & Conditions, contact us at '
-          'support@wirapath.com.',
+          '${AppInfo.supportEmail}.',
     ),
   ];
 

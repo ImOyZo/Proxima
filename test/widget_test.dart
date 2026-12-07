@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:wirapath/app.dart';
+import 'package:proxima/app.dart';
 
 void main() {
   testWidgets('App smoke test', (WidgetTester tester) async {
@@ -15,7 +15,7 @@ void main() {
 
     await tester.pumpWidget(
       const ProviderScope(
-        child: WirapathApp(),
+        child: ProximaApp(),
       ),
     );
     await tester.pump();

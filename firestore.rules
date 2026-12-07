@@ -1,19 +1,263 @@
 rules_version = '2';
 
+// Proxima Firestore security rules.
+//
+// Default: deny everything. Each user can read and write only their own
+// profile (users/{uid}) and the data stored under it. Profile writes must
+// match a fixed list of fields with type and size limits, so the app (or
+// someone calling the API directly with a stolen ID token) can't store
+// arbitrary data, change who the profile belongs to, or claim an email
+// address the account doesn't own.
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // This rule allows anyone with your Firestore database reference to view, edit,
-    // and delete all data in your Firestore database. It is useful for getting
-    // started, but it is configured to expire after 30 days because it
-    // leaves your app open to attackers. At that time, all client
-    // requests to your Firestore database will be denied.
-    //
-    // Make sure to write security rules for your app before that time, or else
-    // all client requests to your Firestore database will be denied until you Update
-    // your rules
-    match /{document=**} {
-      allow read, write: if request.time < timestamp.date(2026, 6, 18);
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Field is absent, or a string of at most `max` characters.
+    function optString(data, key, max) {
+      return !(key in data) || (data[key] is string && data[key].size() <= max);
+    }
+
+    function optType(data, key, type) {
+      return !(key in data)
+        || (type == 'int' && data[key] is int)
+        || (type == 'bool' && data[key] is bool);
+    }
+
+    function validProfile(uid) {
+      let d = request.resource.data;
+      return d.keys().hasOnly([
+          'id', 'email', 'first_name', 'last_name', 'university',
+          'field_of_study', 'graduation_year', 'achievement_goal',
+          'target_role', 'onboarding_completed', 'github_username',
+          'github_id', 'github_repos_count', 'cv_url', 'transcript_url',
+          'created_at', 'updated_at'])
+        && d.id == uid
+        && d.email == request.auth.token.get('email', '')
+        && optString(d, 'first_name', 100)
+        && optString(d, 'last_name', 100)
+        && optString(d, 'university', 200)
+        && optString(d, 'field_of_study', 200)
+        && optString(d, 'achievement_goal', 500)
+        && optString(d, 'target_role', 200)
+        && optString(d, 'github_username', 39)
+        && optString(d, 'github_id', 32)
+        && optString(d, 'cv_url', 300)
+        && optString(d, 'transcript_url', 300)
+        && optString(d, 'created_at', 40)
+        && optString(d, 'updated_at', 40)
+        && optType(d, 'graduation_year', 'int')
+        && optType(d, 'github_repos_count', 'int')
+        && optType(d, 'onboarding_completed', 'bool');
+    }
+
+    function validAssessment() {
+      let d = request.resource.data;
+      return d.keys().hasOnly([
+          'completed_at', 'role', 'time_taken_seconds', 'score_percentage',
+          'correct_answers', 'total_questions', 'categories', 'answers'])
+        && d.keys().hasAll([
+          'completed_at', 'score_percentage', 'correct_answers',
+          'total_questions', 'categories', 'answers'])
+        && d.completed_at == request.time
+        && d.total_questions is int
+        && d.total_questions > 0 && d.total_questions <= 200
+        && d.correct_answers is int
+        && d.correct_answers >= 0 && d.correct_answers <= d.total_questions
+        && d.score_percentage is number
+        && d.score_percentage >= 0 && d.score_percentage <= 100
+        && optString(d, 'role', 200)
+        && optType(d, 'time_taken_seconds', 'int')
+        && d.categories is list && d.categories.size() <= 20
+        && d.answers is list && d.answers.size() == d.total_questions;
+    }
+
+    // Timestamp field that is absent, the server's time of this request,
+    // or unchanged from the stored document.
+    function nowOrKept(key) {
+      let d = request.resource.data;
+      return !(key in d)
+        || d[key] == request.time
+        || (resource != null && key in resource.data && d[key] == resource.data[key]);
+    }
+
+    function optList(data, key, max) {
+      return !(key in data) || (data[key] is list && data[key].size() <= max);
+    }
+
+    // DevHub progress: one document per catalog project. The score and
+    // feedback come from the AI review on the device, so (as with
+    // assessments) these checks keep the data well-formed but can't prove the
+    // score is honest.
+    function validMiniProject() {
+      let d = request.resource.data;
+      return d.keys().hasOnly([
+          'status', 'started_at', 'updated_at', 'submitted_at', 'reviewed_at',
+          'submission_type', 'file_name', 'github_url', 'attempts',
+          'overall_score', 'ai_summary', 'strengths', 'improvements',
+          'objectives_met'])
+        && d.keys().hasAll(['status', 'started_at', 'updated_at'])
+        && d.status in ['in_progress', 'submitted', 'reviewed']
+        && d.started_at is timestamp
+        && d.updated_at == request.time
+        && nowOrKept('submitted_at')
+        && nowOrKept('reviewed_at')
+        && (!('submission_type' in d) || d.submission_type in ['file', 'github'])
+        && optString(d, 'file_name', 200)
+        && (!('github_url' in d) || (d.github_url is string
+            && d.github_url.size() <= 200
+            && d.github_url.matches('https://github[.]com/[A-Za-z0-9-]+/[A-Za-z0-9._-]+')))
+        && optType(d, 'attempts', 'int')
+        && (!('overall_score' in d) || (d.overall_score is int
+            && d.overall_score >= 0 && d.overall_score <= 100))
+        && optString(d, 'ai_summary', 2000)
+        && optList(d, 'strengths', 5)
+        && optList(d, 'improvements', 5)
+        && optList(d, 'objectives_met', 10)
+        // A reviewed project has a score; one that isn't reviewed has none.
+        && ((d.status == 'reviewed') == ('overall_score' in d));
+    }
+
+    // CV and transcript screening results. Only the result is stored, never
+    // the document or its text. Same caveat as above: the AI runs on the
+    // device, so these checks keep the shape honest, not the score.
+    function validScreening() {
+      let d = request.resource.data;
+      let keys = ['file_name', 'overall_score', 'rubric', 'strengths',
+          'weaknesses', 'recommendations', 'ai_summary', 'created_at'];
+      return d.keys().hasOnly(keys)
+        && d.keys().hasAll(keys)
+        && d.created_at == request.time
+        && d.file_name is string && d.file_name.size() <= 200
+        && d.overall_score is int
+        && d.overall_score >= 0 && d.overall_score <= 100
+        && d.rubric is map && d.rubric.size() <= 6
+        && d.strengths is list && d.strengths.size() <= 6
+        && d.weaknesses is list && d.weaknesses.size() <= 6
+        && d.recommendations is list && d.recommendations.size() <= 6
+        && d.ai_summary is string && d.ai_summary.size() <= 2000;
+    }
+
+    // The evaluation saved when a simulation ends.
+    function validSimulationResult(r) {
+      return r is map
+        && r.keys().hasOnly(['is_passed', 'score', 'feedback', 'rubric', 'negotiated_salary'])
+        && r.keys().hasAll(['is_passed', 'score', 'feedback', 'rubric'])
+        && r.score is int && r.score >= 0 && r.score <= 100
+        && r.is_passed == (r.score >= 70)
+        && r.feedback is string && r.feedback.size() <= 5000
+        && r.rubric is map && r.rubric.size() <= 6
+        && optString(r, 'negotiated_salary', 40);
+    }
+
+    function validSimulation() {
+      let d = request.resource.data;
+      return d.keys().hasOnly([
+          'type', 'company_name', 'role', 'level', 'english_only', 'status',
+          'created_at', 'updated_at', 'completed_at', 'result'])
+        && d.keys().hasAll(['type', 'company_name', 'role', 'status', 'created_at', 'updated_at'])
+        && d.type in ['career', 'recruiter', 'salary', 'jobdesk']
+        && d.status in ['active', 'completed']
+        && d.company_name is string && d.company_name.size() <= 100
+        && d.role is string && d.role.size() <= 100
+        && optString(d, 'level', 50)
+        && optType(d, 'english_only', 'bool')
+        && d.created_at is timestamp
+        && d.updated_at == request.time
+        && nowOrKept('completed_at')
+        // A completed session has a result and an end time; an active one has neither.
+        && ((d.status == 'completed') == ('result' in d))
+        && ((d.status == 'completed') == ('completed_at' in d))
+        && (!('result' in d) || validSimulationResult(d.result));
+    }
+
+    match /users/{uid} {
+      allow get: if isOwner(uid);
+      allow list: if false;
+      allow create: if isOwner(uid) && validProfile(uid);
+      allow update: if isOwner(uid) && validProfile(uid)
+        && request.resource.data.get('created_at', null) == resource.data.get('created_at', null);
+      allow delete: if false;
+
+      // Submitted assessments are an append-only history: created once by
+      // their owner, never changed or deleted. completed_at must be the
+      // server's time, so results can't be backdated (e.g. to fake a streak).
+      // Grading runs on the device, so these checks keep the data well-formed
+      // but can't prove the score is honest; that would need a server.
+      match /assessments/{assessmentId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && validAssessment();
+        allow update, delete: if false;
+      }
+
+      // Project ids come from the app's built-in catalog. Progress can be
+      // updated (resubmitting replaces the review) but not deleted, and
+      // started_at can't be rewritten.
+      match /mini_projects/{projectId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid)
+          && projectId.matches('[a-z0-9-]{1,64}')
+          && validMiniProject()
+          && request.resource.data.started_at == request.time;
+        allow update: if isOwner(uid)
+          && validMiniProject()
+          && request.resource.data.started_at == resource.data.started_at;
+        allow delete: if false;
+      }
+
+      // Screening history: written once, can be deleted by its owner.
+      match /cv_screenings/{screeningId} {
+        allow read, delete: if isOwner(uid);
+        allow create: if isOwner(uid) && validScreening();
+        allow update: if false;
+      }
+
+      match /transcript_screenings/{screeningId} {
+        allow read, delete: if isOwner(uid);
+        allow create: if isOwner(uid) && validScreening();
+        allow update: if false;
+      }
+
+      // Career simulations. A session starts active; it can be updated only
+      // while active (in practice, once: to save the result), and its type,
+      // company, role and start time can't be rewritten. A finished session
+      // is locked, so a result can't be swapped for a better one later.
+      match /simulations/{simId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid)
+          && validSimulation()
+          && request.resource.data.status == 'active'
+          && request.resource.data.created_at == request.time;
+        allow update: if isOwner(uid)
+          && validSimulation()
+          && resource.data.status == 'active'
+          && request.resource.data.type == resource.data.type
+          && request.resource.data.company_name == resource.data.company_name
+          && request.resource.data.role == resource.data.role
+          && request.resource.data.created_at == resource.data.created_at;
+        allow delete: if false;
+
+        // The chat transcript is append-only, and only while the session is
+        // active. getAfter also covers the first message, which is written in
+        // the same batch that creates the session.
+        match /messages/{messageId} {
+          allow read: if isOwner(uid);
+          allow create: if isOwner(uid)
+            && request.resource.data.keys().hasOnly(['sender', 'text', 'created_at'])
+            && request.resource.data.keys().hasAll(['sender', 'text', 'created_at'])
+            && request.resource.data.sender in ['ai', 'user']
+            && request.resource.data.text is string
+            && request.resource.data.text.size() >= 1
+            && request.resource.data.text.size() <= 4000
+            && request.resource.data.created_at == request.time
+            && getAfter(/databases/$(database)/documents/users/$(uid)/simulations/$(simId)).data.status == 'active';
+          allow update, delete: if false;
+        }
+      }
+
+      // No other subcollections are allowed until a rule is added for them.
     }
   }
 }

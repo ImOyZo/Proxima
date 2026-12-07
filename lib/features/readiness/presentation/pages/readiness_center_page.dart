@@ -9,7 +9,7 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/providers/language_provider.dart';
 
 import '../../../../core/providers/user_provider.dart';
-import '../../../../core/models/transcript_screening_model.dart';
+import '../../../../core/screening/document_text.dart';
 
 class ReadinessCenterPage extends ConsumerStatefulWidget {
   final int initialTabIndex;
@@ -40,7 +40,9 @@ class _ReadinessCenterPageState extends ConsumerState<ReadinessCenterPage> {
     try {
       final picked = await FilePicker.pickFiles(
         type: FileType.custom,
-        allowedExtensions: ['pdf', 'docx', 'doc'],
+        // Transcripts are read on the device: PDF and DOCX only (legacy .doc
+        // is a binary format we can't parse safely).
+        allowedExtensions: isCv ? ['pdf', 'docx', 'doc'] : ['pdf', 'docx'],
         allowMultiple: false,
         withData: true,
       );
@@ -73,25 +75,29 @@ class _ReadinessCenterPageState extends ConsumerState<ReadinessCenterPage> {
           cvBytes: file.bytes,
           cvName: file.name,
         );
+        await ref.read(userProfileProvider.notifier).refreshProfile();
+        _showSnack(appTranslate(ref.read(languageProvider), 'readiness.cv_upload_success'));
       } else {
-        await api.uploadOnboardingTranscript(
-          userId: userId,
-          transcriptPath: file.path,
-          transcriptBytes: file.bytes,
-          transcriptName: file.name,
+        // Read the transcript on the device and screen it with the AI; the
+        // file itself is not uploaded.
+        setState(() => _analyzingTranscript = true);
+        final screening = await api.screenTranscript(
+          fileName: file.name,
+          bytes: file.bytes,
         );
-      }
-
-      await ref.read(userProfileProvider.notifier).refreshProfile();
-      _showSnack(isCv
-          ? appTranslate(ref.read(languageProvider), 'readiness.cv_upload_success')
-          : appTranslate(ref.read(languageProvider), 'readiness.transcript_upload_success'));
-      if (!isCv) {
-        _startTranscriptScreeningPolling();
+        ref.invalidate(transcriptHistoryProvider);
+        await ref.read(userProfileProvider.notifier).refreshProfile();
+        if (!mounted) return;
+        context.push('/transcript-screening-result', extra: screening);
       }
     } catch (e) {
       debugPrint('Document upload error: $e');
-      _showSnack(appTranslate(ref.read(languageProvider), 'readiness.upload_failed'));
+      // Screening errors (unreadable PDF, AI unavailable) are written for
+      // the user; anything else gets the generic message.
+      final message = e.toString().replaceFirst('Exception: ', '');
+      _showSnack(e is DocumentException || message.contains('AI')
+          ? message
+          : appTranslate(ref.read(languageProvider), 'readiness.upload_failed'));
     } finally {
       if (mounted) {
         setState(() {
@@ -99,50 +105,8 @@ class _ReadinessCenterPageState extends ConsumerState<ReadinessCenterPage> {
             _uploadingCv = false;
           } else {
             _uploadingTranscript = false;
+            _analyzingTranscript = false;
           }
-        });
-      }
-    }
-  }
-
-  Future<void> _startTranscriptScreeningPolling() async {
-    if (!mounted) return;
-    setState(() {
-      _analyzingTranscript = true;
-    });
-
-    try {
-      final previousLatestId = ref.read(latestTranscriptScreeningProvider)?.id;
-      int attempts = 0;
-      TranscriptScreening? newScreening;
-
-      while (attempts < 5) {
-        await Future.delayed(const Duration(seconds: 3));
-        attempts++;
-        if (!mounted) return;
-
-        ref.invalidate(transcriptHistoryProvider);
-        final history = await ref.read(transcriptHistoryProvider.future);
-        final latest = history.isNotEmpty ? history.first : null;
-
-        if (latest != null && latest.id != previousLatestId) {
-          newScreening = latest;
-          break;
-        }
-      }
-
-      if (!mounted) return;
-      if (newScreening != null) {
-        context.push('/transcript-screening-result', extra: newScreening);
-      } else {
-        _showSnack("Analysis is taking longer than expected. Please check back later.");
-      }
-    } catch (e) {
-      debugPrint('Transcript screening polling error: $e');
-    } finally {
-      if (mounted) {
-        setState(() {
-          _analyzingTranscript = false;
         });
       }
     }
@@ -265,7 +229,6 @@ class _ReadinessCenterPageState extends ConsumerState<ReadinessCenterPage> {
   Widget _buildOverviewTab(AppLanguage lang) {
     final userProfile = ref.watch(userProfileProvider).value;
     final analytics = ref.watch(assessmentAnalyticsProvider).value;
-    final results = ref.watch(userTestResultsProvider).value ?? [];
     final skills = _getSkills();
 
     final hasAssessment =
@@ -285,17 +248,7 @@ class _ReadinessCenterPageState extends ConsumerState<ReadinessCenterPage> {
       criticalGapsStr = "${analytics['critical_gaps_count'] ?? 0}";
       strengthsStr = "${analytics['strengths_count'] ?? 0}";
     } else {
-      // Fallback: derive from local test results / skill map.
-      double readinessPercent = 0.0;
-      if (results.isNotEmpty) {
-        double sum = 0.0;
-        for (var r in results) {
-          if (r.maxScore > 0) {
-            sum += (r.numericScore / r.maxScore) * 100.0;
-          }
-        }
-        readinessPercent = sum / results.length;
-      }
+      // No assessment yet: readiness starts at 0, gaps come from the skill map.
       int criticalGaps = 0;
       int strengths = 0;
       skills.forEach((key, val) {
@@ -305,7 +258,7 @@ class _ReadinessCenterPageState extends ConsumerState<ReadinessCenterPage> {
           strengths++;
         }
       });
-      readinessStr = "${readinessPercent.toStringAsFixed(0)}%";
+      readinessStr = "0%";
       skillsMappedStr = "${skills.length}";
       criticalGapsStr = "$criticalGaps";
       strengthsStr = "$strengths";

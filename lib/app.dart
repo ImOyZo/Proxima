@@ -5,8 +5,8 @@ import 'core/theme/app_theme.dart';
 import 'core/theme/theme_provider.dart';
 import 'core/providers/language_provider.dart';
 
-class WirapathApp extends ConsumerWidget {
-  const WirapathApp({super.key});
+class ProximaApp extends ConsumerWidget {
+  const ProximaApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -14,7 +14,7 @@ class WirapathApp extends ConsumerWidget {
     final language = ref.watch(languageProvider);
 
     return MaterialApp.router(
-      title: 'Wirapath',
+      title: 'Proxima',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,

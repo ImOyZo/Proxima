@@ -71,7 +71,7 @@ class _CreateAccountPageState extends ConsumerState<CreateAccountPage> {
     }
 
     setState(() => _isLoading = true);
-    debugPrint('Registration started for: $email');
+    debugPrint('Registration started');
 
     try {
       final res = await _apiService.register(
@@ -97,7 +97,7 @@ class _CreateAccountPageState extends ConsumerState<CreateAccountPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Account created successfully! Welcome.'),
+            content: Text('Account created! We sent a verification link to your email.'),
             backgroundColor: AppColors.success,
           ),
         );

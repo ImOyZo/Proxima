@@ -76,6 +76,22 @@ class HomePage extends ConsumerWidget {
 
                   skillGapsAsync.when(
                     data: (gaps) {
+                      // No assessment yet: invite the user to take it rather
+                      // than claiming every skill is strong.
+                      if (gaps.isEmpty) {
+                        return SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton.icon(
+                            onPressed: () => context.go('/readiness-center/initial-test'),
+                            icon: const Icon(Icons.assignment_outlined),
+                            label: Text(appTranslate(lang, 'home.take_initial')),
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            ),
+                          ),
+                        );
+                      }
                       // Filter for skills with current < 70 (Weak or Enough)
                       final attentionSkills = gaps.where((item) {
                         final current = (item['current'] as num?)?.toDouble() ?? 0.0;

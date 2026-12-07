@@ -1,0 +1,3771 @@
+[
+ {
+  "job_title": "AI Researcher",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "NLP",
+    "confidence": 0.9997,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "KERAS",
+    "confidence": 0.9997,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "OPENCV",
+    "confidence": 0.9997,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "PYTORCH",
+    "confidence": 0.9997,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "TENSORFLOW",
+    "confidence": 0.9997,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "PYTHON",
+    "confidence": 0.9996,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "DEEP LEARNING",
+    "confidence": 0.9996,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "NUMPY",
+    "confidence": 0.9996,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "PANDAS",
+    "confidence": 0.9996,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "LIGHTGBM",
+    "confidence": 0.9996,
+    "confidence_pct": 100.0
+   }
+  ]
+ },
+ {
+  "job_title": "Cloud Architect",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "VCP",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "TERRAGRUNT",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "GCP",
+    "confidence": 0.9999,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "SHELL",
+    "confidence": 0.9999,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "AWS",
+    "confidence": 0.9999,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "AZURE",
+    "confidence": 0.9999,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "ANSIBLE",
+    "confidence": 0.9999,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "LINKERD",
+    "confidence": 0.9999,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "SERVERLESS",
+    "confidence": 0.9999,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "JENKINS",
+    "confidence": 0.9999,
+    "confidence_pct": 100.0
+   }
+  ]
+ },
+ {
+  "job_title": "Data Engineer",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "PYTHON",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "SQL",
+    "confidence": 0.9225,
+    "confidence_pct": 92.3
+   },
+   {
+    "skill": "JAVA",
+    "confidence": 0.8654,
+    "confidence_pct": 86.5
+   },
+   {
+    "skill": "SNOWFLAKE",
+    "confidence": 0.8412,
+    "confidence_pct": 84.1
+   },
+   {
+    "skill": "REDSHIFT",
+    "confidence": 0.834,
+    "confidence_pct": 83.4
+   },
+   {
+    "skill": "HADOOP",
+    "confidence": 0.8307,
+    "confidence_pct": 83.1
+   },
+   {
+    "skill": "BIGQUERY",
+    "confidence": 0.8294,
+    "confidence_pct": 82.9
+   },
+   {
+    "skill": "SCALA",
+    "confidence": 0.8282,
+    "confidence_pct": 82.8
+   },
+   {
+    "skill": "AIRFLOW",
+    "confidence": 0.8215,
+    "confidence_pct": 82.1
+   },
+   {
+    "skill": "DATABRICKS",
+    "confidence": 0.8197,
+    "confidence_pct": 82.0
+   }
+  ]
+ },
+ {
+  "job_title": "ERP / Enterprise Consultant",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "C#",
+    "confidence": 0.8996,
+    "confidence_pct": 90.0
+   },
+   {
+    "skill": "PYTHON",
+    "confidence": 0.7535,
+    "confidence_pct": 75.3
+   },
+   {
+    "skill": "JAVASCRIPT",
+    "confidence": 0.6823,
+    "confidence_pct": 68.2
+   },
+   {
+    "skill": "MYSQL",
+    "confidence": 0.6788,
+    "confidence_pct": 67.9
+   },
+   {
+    "skill": "JAVA",
+    "confidence": 0.6779,
+    "confidence_pct": 67.8
+   },
+   {
+    "skill": "AWS",
+    "confidence": 0.6763,
+    "confidence_pct": 67.6
+   },
+   {
+    "skill": "AZURE",
+    "confidence": 0.6739,
+    "confidence_pct": 67.4
+   },
+   {
+    "skill": "GCP",
+    "confidence": 0.6678,
+    "confidence_pct": 66.8
+   },
+   {
+    "skill": "POSTGRESQL",
+    "confidence": 0.6624,
+    "confidence_pct": 66.2
+   },
+   {
+    "skill": "ANGULAR",
+    "confidence": 0.6606,
+    "confidence_pct": 66.1
+   }
+  ]
+ },
+ {
+  "job_title": "Frontend Developer",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "REST API",
+    "confidence": 0.9983,
+    "confidence_pct": 99.8
+   },
+   {
+    "skill": "JAVASCRIPT",
+    "confidence": 0.955,
+    "confidence_pct": 95.5
+   },
+   {
+    "skill": "ANGULAR",
+    "confidence": 0.9516,
+    "confidence_pct": 95.2
+   },
+   {
+    "skill": "TYPESCRIPT",
+    "confidence": 0.9496,
+    "confidence_pct": 95.0
+   },
+   {
+    "skill": "GRAPHQL",
+    "confidence": 0.9495,
+    "confidence_pct": 94.9
+   },
+   {
+    "skill": "REDUX",
+    "confidence": 0.9457,
+    "confidence_pct": 94.6
+   },
+   {
+    "skill": "CSS3",
+    "confidence": 0.9457,
+    "confidence_pct": 94.6
+   },
+   {
+    "skill": "HTML5",
+    "confidence": 0.9456,
+    "confidence_pct": 94.6
+   },
+   {
+    "skill": "BOOTSTRAP",
+    "confidence": 0.9456,
+    "confidence_pct": 94.6
+   },
+   {
+    "skill": "JQUERY",
+    "confidence": 0.9456,
+    "confidence_pct": 94.6
+   }
+  ]
+ },
+ {
+  "job_title": "Junior AI Researcher",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "PYTHON",
+    "confidence": 0.9994,
+    "confidence_pct": 99.9
+   },
+   {
+    "skill": "SQL",
+    "confidence": 0.923,
+    "confidence_pct": 92.3
+   },
+   {
+    "skill": "OPENCV",
+    "confidence": 0.8842,
+    "confidence_pct": 88.4
+   },
+   {
+    "skill": "KERAS",
+    "confidence": 0.8842,
+    "confidence_pct": 88.4
+   },
+   {
+    "skill": "NLP",
+    "confidence": 0.8842,
+    "confidence_pct": 88.4
+   },
+   {
+    "skill": "XGBOOST",
+    "confidence": 0.8841,
+    "confidence_pct": 88.4
+   },
+   {
+    "skill": "PYTORCH",
+    "confidence": 0.8841,
+    "confidence_pct": 88.4
+   },
+   {
+    "skill": "TENSORFLOW",
+    "confidence": 0.8841,
+    "confidence_pct": 88.4
+   },
+   {
+    "skill": "SCIKIT-LEARN",
+    "confidence": 0.8841,
+    "confidence_pct": 88.4
+   },
+   {
+    "skill": "LIGHTGBM",
+    "confidence": 0.884,
+    "confidence_pct": 88.4
+   }
+  ]
+ },
+ {
+  "job_title": "Junior Cloud Infrastructure Engineer",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "PYTHON",
+    "confidence": 0.9998,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "GO",
+    "confidence": 0.8861,
+    "confidence_pct": 88.6
+   },
+   {
+    "skill": "BASH",
+    "confidence": 0.8809,
+    "confidence_pct": 88.1
+   },
+   {
+    "skill": "CI/CD",
+    "confidence": 0.8741,
+    "confidence_pct": 87.4
+   },
+   {
+    "skill": "LINUX",
+    "confidence": 0.8714,
+    "confidence_pct": 87.1
+   },
+   {
+    "skill": "UNIX",
+    "confidence": 0.8711,
+    "confidence_pct": 87.1
+   },
+   {
+    "skill": "GCP",
+    "confidence": 0.8588,
+    "confidence_pct": 85.9
+   },
+   {
+    "skill": "AWS",
+    "confidence": 0.8588,
+    "confidence_pct": 85.9
+   },
+   {
+    "skill": "AZURE",
+    "confidence": 0.8588,
+    "confidence_pct": 85.9
+   },
+   {
+    "skill": "TERRAFORM",
+    "confidence": 0.8588,
+    "confidence_pct": 85.9
+   }
+  ]
+ },
+ {
+  "job_title": "Junior Database Administrator",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "SQL",
+    "confidence": 0.9944,
+    "confidence_pct": 99.4
+   },
+   {
+    "skill": "MYSQL",
+    "confidence": 0.9764,
+    "confidence_pct": 97.6
+   },
+   {
+    "skill": "REDIS",
+    "confidence": 0.9762,
+    "confidence_pct": 97.6
+   },
+   {
+    "skill": "POSTGRESQL",
+    "confidence": 0.9761,
+    "confidence_pct": 97.6
+   },
+   {
+    "skill": "MONGODB",
+    "confidence": 0.9754,
+    "confidence_pct": 97.5
+   },
+   {
+    "skill": "REDSHIFT",
+    "confidence": 0.9688,
+    "confidence_pct": 96.9
+   },
+   {
+    "skill": "SNOWFLAKE",
+    "confidence": 0.9687,
+    "confidence_pct": 96.9
+   },
+   {
+    "skill": "BIGQUERY",
+    "confidence": 0.9681,
+    "confidence_pct": 96.8
+   },
+   {
+    "skill": "CASSANDRA",
+    "confidence": 0.9498,
+    "confidence_pct": 95.0
+   },
+   {
+    "skill": "NEO4J",
+    "confidence": 0.9497,
+    "confidence_pct": 95.0
+   }
+  ]
+ },
+ {
+  "job_title": "Junior Frontend Developer",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "REST API",
+    "confidence": 0.9985,
+    "confidence_pct": 99.9
+   },
+   {
+    "skill": "JAVASCRIPT",
+    "confidence": 0.9587,
+    "confidence_pct": 95.9
+   },
+   {
+    "skill": "ANGULAR",
+    "confidence": 0.9351,
+    "confidence_pct": 93.5
+   },
+   {
+    "skill": "GRAPHQL",
+    "confidence": 0.9337,
+    "confidence_pct": 93.4
+   },
+   {
+    "skill": "TYPESCRIPT",
+    "confidence": 0.9336,
+    "confidence_pct": 93.4
+   },
+   {
+    "skill": "CSS3",
+    "confidence": 0.9302,
+    "confidence_pct": 93.0
+   },
+   {
+    "skill": "JQUERY",
+    "confidence": 0.9302,
+    "confidence_pct": 93.0
+   },
+   {
+    "skill": "REDUX",
+    "confidence": 0.9302,
+    "confidence_pct": 93.0
+   },
+   {
+    "skill": "REACT",
+    "confidence": 0.9302,
+    "confidence_pct": 93.0
+   },
+   {
+    "skill": "HTML5",
+    "confidence": 0.9301,
+    "confidence_pct": 93.0
+   }
+  ]
+ },
+ {
+  "job_title": "Junior Penetration Tester",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "PYTHON",
+    "confidence": 0.9992,
+    "confidence_pct": 99.9
+   },
+   {
+    "skill": "LINUX",
+    "confidence": 0.8599,
+    "confidence_pct": 86.0
+   },
+   {
+    "skill": "UNIX",
+    "confidence": 0.8598,
+    "confidence_pct": 86.0
+   },
+   {
+    "skill": "BASH",
+    "confidence": 0.8593,
+    "confidence_pct": 85.9
+   },
+   {
+    "skill": "DEVSECOPS",
+    "confidence": 0.8372,
+    "confidence_pct": 83.7
+   },
+   {
+    "skill": "PENETRATION TESTING",
+    "confidence": 0.8369,
+    "confidence_pct": 83.7
+   },
+   {
+    "skill": "JAVA",
+    "confidence": 0.1487,
+    "confidence_pct": 14.9
+   },
+   {
+    "skill": "CI/CD",
+    "confidence": 0.1172,
+    "confidence_pct": 11.7
+   },
+   {
+    "skill": "JAVASCRIPT",
+    "confidence": 0.1124,
+    "confidence_pct": 11.2
+   }
+  ]
+ },
+ {
+  "job_title": "Junior Security Engineer",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "PYTHON",
+    "confidence": 0.9992,
+    "confidence_pct": 99.9
+   },
+   {
+    "skill": "LINUX",
+    "confidence": 0.857,
+    "confidence_pct": 85.7
+   },
+   {
+    "skill": "UNIX",
+    "confidence": 0.857,
+    "confidence_pct": 85.7
+   },
+   {
+    "skill": "BASH",
+    "confidence": 0.8566,
+    "confidence_pct": 85.7
+   },
+   {
+    "skill": "DEVSECOPS",
+    "confidence": 0.8057,
+    "confidence_pct": 80.6
+   },
+   {
+    "skill": "PENETRATION TESTING",
+    "confidence": 0.7999,
+    "confidence_pct": 80.0
+   },
+   {
+    "skill": "JAVA",
+    "confidence": 0.1559,
+    "confidence_pct": 15.6
+   },
+   {
+    "skill": "SQL",
+    "confidence": 0.1306,
+    "confidence_pct": 13.1
+   },
+   {
+    "skill": "CI/CD",
+    "confidence": 0.1194,
+    "confidence_pct": 11.9
+   },
+   {
+    "skill": "GO",
+    "confidence": 0.1125,
+    "confidence_pct": 11.2
+   }
+  ]
+ },
+ {
+  "job_title": "Junior Web Developer",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "REST API",
+    "confidence": 0.9987,
+    "confidence_pct": 99.9
+   },
+   {
+    "skill": "JAVASCRIPT",
+    "confidence": 0.9575,
+    "confidence_pct": 95.7
+   },
+   {
+    "skill": "ANGULAR",
+    "confidence": 0.9335,
+    "confidence_pct": 93.4
+   },
+   {
+    "skill": "GRAPHQL",
+    "confidence": 0.933,
+    "confidence_pct": 93.3
+   },
+   {
+    "skill": "TYPESCRIPT",
+    "confidence": 0.9321,
+    "confidence_pct": 93.2
+   },
+   {
+    "skill": "JQUERY",
+    "confidence": 0.9285,
+    "confidence_pct": 92.8
+   },
+   {
+    "skill": "VUE.JS",
+    "confidence": 0.9285,
+    "confidence_pct": 92.8
+   },
+   {
+    "skill": "CSS3",
+    "confidence": 0.9285,
+    "confidence_pct": 92.8
+   },
+   {
+    "skill": "REACT",
+    "confidence": 0.9284,
+    "confidence_pct": 92.8
+   },
+   {
+    "skill": "REDUX",
+    "confidence": 0.9284,
+    "confidence_pct": 92.8
+   }
+  ]
+ },
+ {
+  "job_title": "Lead Blockchain Developer",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "C#",
+    "confidence": 0.9984,
+    "confidence_pct": 99.8
+   },
+   {
+    "skill": "C++",
+    "confidence": 0.9202,
+    "confidence_pct": 92.0
+   },
+   {
+    "skill": "C",
+    "confidence": 0.92,
+    "confidence_pct": 92.0
+   },
+   {
+    "skill": "PYTHON",
+    "confidence": 0.3267,
+    "confidence_pct": 32.7
+   },
+   {
+    "skill": "JAVA",
+    "confidence": 0.3234,
+    "confidence_pct": 32.3
+   },
+   {
+    "skill": "REST API",
+    "confidence": 0.2679,
+    "confidence_pct": 26.8
+   },
+   {
+    "skill": "JAVASCRIPT",
+    "confidence": 0.2502,
+    "confidence_pct": 25.0
+   },
+   {
+    "skill": "MYSQL",
+    "confidence": 0.2252,
+    "confidence_pct": 22.5
+   },
+   {
+    "skill": "ANGULAR",
+    "confidence": 0.2235,
+    "confidence_pct": 22.4
+   },
+   {
+    "skill": "GRAPHQL",
+    "confidence": 0.2235,
+    "confidence_pct": 22.4
+   }
+  ]
+ },
+ {
+  "job_title": "Lead Data Platform Engineer",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "PYTHON",
+    "confidence": 0.9916,
+    "confidence_pct": 99.2
+   },
+   {
+    "skill": "SQL",
+    "confidence": 0.8633,
+    "confidence_pct": 86.3
+   },
+   {
+    "skill": "JAVA",
+    "confidence": 0.8307,
+    "confidence_pct": 83.1
+   },
+   {
+    "skill": "SNOWFLAKE",
+    "confidence": 0.7972,
+    "confidence_pct": 79.7
+   },
+   {
+    "skill": "REDSHIFT",
+    "confidence": 0.7957,
+    "confidence_pct": 79.6
+   },
+   {
+    "skill": "BIGQUERY",
+    "confidence": 0.7943,
+    "confidence_pct": 79.4
+   },
+   {
+    "skill": "HADOOP",
+    "confidence": 0.7805,
+    "confidence_pct": 78.0
+   },
+   {
+    "skill": "AIRFLOW",
+    "confidence": 0.7798,
+    "confidence_pct": 78.0
+   },
+   {
+    "skill": "DATABRICKS",
+    "confidence": 0.7795,
+    "confidence_pct": 77.9
+   },
+   {
+    "skill": "DBT",
+    "confidence": 0.7788,
+    "confidence_pct": 77.9
+   }
+  ]
+ },
+ {
+  "job_title": "Lead Ethical Hacker",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "PYTHON",
+    "confidence": 0.9958,
+    "confidence_pct": 99.6
+   },
+   {
+    "skill": "UNIX",
+    "confidence": 0.9128,
+    "confidence_pct": 91.3
+   },
+   {
+    "skill": "LINUX",
+    "confidence": 0.9126,
+    "confidence_pct": 91.3
+   },
+   {
+    "skill": "BASH",
+    "confidence": 0.9124,
+    "confidence_pct": 91.2
+   },
+   {
+    "skill": "DEVSECOPS",
+    "confidence": 0.8849,
+    "confidence_pct": 88.5
+   },
+   {
+    "skill": "PENETRATION TESTING",
+    "confidence": 0.8842,
+    "confidence_pct": 88.4
+   },
+   {
+    "skill": "JAVA",
+    "confidence": 0.1186,
+    "confidence_pct": 11.9
+   },
+   {
+    "skill": "SQL",
+    "confidence": 0.1006,
+    "confidence_pct": 10.1
+   }
+  ]
+ },
+ {
+  "job_title": "Lead Mobile Developer",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "JAVA",
+    "confidence": 0.9948,
+    "confidence_pct": 99.5
+   },
+   {
+    "skill": "FLUTTER",
+    "confidence": 0.8823,
+    "confidence_pct": 88.2
+   },
+   {
+    "skill": "DART",
+    "confidence": 0.8819,
+    "confidence_pct": 88.2
+   },
+   {
+    "skill": "ANDROID",
+    "confidence": 0.8813,
+    "confidence_pct": 88.1
+   },
+   {
+    "skill": "IOS",
+    "confidence": 0.8811,
+    "confidence_pct": 88.1
+   },
+   {
+    "skill": "SWIFT",
+    "confidence": 0.8803,
+    "confidence_pct": 88.0
+   },
+   {
+    "skill": "XCODE",
+    "confidence": 0.8778,
+    "confidence_pct": 87.8
+   },
+   {
+    "skill": "CORDOVA",
+    "confidence": 0.8775,
+    "confidence_pct": 87.8
+   },
+   {
+    "skill": "REACT NATIVE",
+    "confidence": 0.8775,
+    "confidence_pct": 87.8
+   },
+   {
+    "skill": "IONIC",
+    "confidence": 0.8774,
+    "confidence_pct": 87.7
+   }
+  ]
+ },
+ {
+  "job_title": "Lead SQL Developer",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "MYSQL",
+    "confidence": 0.9996,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "POSTGRESQL",
+    "confidence": 0.9948,
+    "confidence_pct": 99.5
+   },
+   {
+    "skill": "REDIS",
+    "confidence": 0.9891,
+    "confidence_pct": 98.9
+   },
+   {
+    "skill": "MONGODB",
+    "confidence": 0.9886,
+    "confidence_pct": 98.9
+   },
+   {
+    "skill": "SQL",
+    "confidence": 0.9825,
+    "confidence_pct": 98.2
+   },
+   {
+    "skill": "SNOWFLAKE",
+    "confidence": 0.9457,
+    "confidence_pct": 94.6
+   },
+   {
+    "skill": "REDSHIFT",
+    "confidence": 0.9456,
+    "confidence_pct": 94.6
+   },
+   {
+    "skill": "BIGQUERY",
+    "confidence": 0.9451,
+    "confidence_pct": 94.5
+   },
+   {
+    "skill": "ELASTICSEARCH",
+    "confidence": 0.9167,
+    "confidence_pct": 91.7
+   },
+   {
+    "skill": "NOSQL",
+    "confidence": 0.9163,
+    "confidence_pct": 91.6
+   }
+  ]
+ },
+ {
+  "job_title": "Lead UI/UX Developer",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "REST API",
+    "confidence": 0.9987,
+    "confidence_pct": 99.9
+   },
+   {
+    "skill": "JAVASCRIPT",
+    "confidence": 0.9675,
+    "confidence_pct": 96.8
+   },
+   {
+    "skill": "ANGULAR",
+    "confidence": 0.9495,
+    "confidence_pct": 95.0
+   },
+   {
+    "skill": "GRAPHQL",
+    "confidence": 0.9487,
+    "confidence_pct": 94.9
+   },
+   {
+    "skill": "TYPESCRIPT",
+    "confidence": 0.9484,
+    "confidence_pct": 94.8
+   },
+   {
+    "skill": "CSS3",
+    "confidence": 0.9457,
+    "confidence_pct": 94.6
+   },
+   {
+    "skill": "JQUERY",
+    "confidence": 0.9457,
+    "confidence_pct": 94.6
+   },
+   {
+    "skill": "REACT",
+    "confidence": 0.9457,
+    "confidence_pct": 94.6
+   },
+   {
+    "skill": "VUE.JS",
+    "confidence": 0.9457,
+    "confidence_pct": 94.6
+   },
+   {
+    "skill": "REDUX",
+    "confidence": 0.9457,
+    "confidence_pct": 94.6
+   }
+  ]
+ },
+ {
+  "job_title": "Platform Engineer",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "PYTHON",
+    "confidence": 0.9997,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "GO",
+    "confidence": 0.8186,
+    "confidence_pct": 81.9
+   },
+   {
+    "skill": "CI/CD",
+    "confidence": 0.8177,
+    "confidence_pct": 81.8
+   },
+   {
+    "skill": "LINUX",
+    "confidence": 0.8083,
+    "confidence_pct": 80.8
+   },
+   {
+    "skill": "UNIX",
+    "confidence": 0.8078,
+    "confidence_pct": 80.8
+   },
+   {
+    "skill": "BASH",
+    "confidence": 0.8078,
+    "confidence_pct": 80.8
+   },
+   {
+    "skill": "AWS",
+    "confidence": 0.7973,
+    "confidence_pct": 79.7
+   },
+   {
+    "skill": "GCP",
+    "confidence": 0.7973,
+    "confidence_pct": 79.7
+   },
+   {
+    "skill": "AZURE",
+    "confidence": 0.7972,
+    "confidence_pct": 79.7
+   },
+   {
+    "skill": "SHELL",
+    "confidence": 0.7972,
+    "confidence_pct": 79.7
+   }
+  ]
+ },
+ {
+  "job_title": "Principal Cloud Architect",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "PYTHON",
+    "confidence": 0.9998,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "LINUX",
+    "confidence": 0.9185,
+    "confidence_pct": 91.9
+   },
+   {
+    "skill": "BASH",
+    "confidence": 0.9183,
+    "confidence_pct": 91.8
+   },
+   {
+    "skill": "UNIX",
+    "confidence": 0.9182,
+    "confidence_pct": 91.8
+   },
+   {
+    "skill": "GO",
+    "confidence": 0.915,
+    "confidence_pct": 91.5
+   },
+   {
+    "skill": "CI/CD",
+    "confidence": 0.912,
+    "confidence_pct": 91.2
+   },
+   {
+    "skill": "VCP",
+    "confidence": 0.894,
+    "confidence_pct": 89.4
+   },
+   {
+    "skill": "TERRAGRUNT",
+    "confidence": 0.894,
+    "confidence_pct": 89.4
+   },
+   {
+    "skill": "SHELL",
+    "confidence": 0.894,
+    "confidence_pct": 89.4
+   },
+   {
+    "skill": "ANSIBLE",
+    "confidence": 0.894,
+    "confidence_pct": 89.4
+   }
+  ]
+ },
+ {
+  "job_title": "Principal Data Scientist",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "PYTHON",
+    "confidence": 0.9994,
+    "confidence_pct": 99.9
+   },
+   {
+    "skill": "SQL",
+    "confidence": 0.9457,
+    "confidence_pct": 94.6
+   },
+   {
+    "skill": "OPENCV",
+    "confidence": 0.8337,
+    "confidence_pct": 83.4
+   },
+   {
+    "skill": "NLP",
+    "confidence": 0.8337,
+    "confidence_pct": 83.4
+   },
+   {
+    "skill": "KERAS",
+    "confidence": 0.8337,
+    "confidence_pct": 83.4
+   },
+   {
+    "skill": "PYTORCH",
+    "confidence": 0.8337,
+    "confidence_pct": 83.4
+   },
+   {
+    "skill": "TENSORFLOW",
+    "confidence": 0.8336,
+    "confidence_pct": 83.4
+   },
+   {
+    "skill": "PANDAS",
+    "confidence": 0.8335,
+    "confidence_pct": 83.4
+   },
+   {
+    "skill": "DEEP LEARNING",
+    "confidence": 0.8335,
+    "confidence_pct": 83.4
+   },
+   {
+    "skill": "NUMPY",
+    "confidence": 0.8335,
+    "confidence_pct": 83.4
+   }
+  ]
+ },
+ {
+  "job_title": "Principal Flutter Developer",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "JAVA",
+    "confidence": 0.9939,
+    "confidence_pct": 99.4
+   },
+   {
+    "skill": "FLUTTER",
+    "confidence": 0.8738,
+    "confidence_pct": 87.4
+   },
+   {
+    "skill": "DART",
+    "confidence": 0.8732,
+    "confidence_pct": 87.3
+   },
+   {
+    "skill": "ANDROID",
+    "confidence": 0.8727,
+    "confidence_pct": 87.3
+   },
+   {
+    "skill": "IOS",
+    "confidence": 0.8724,
+    "confidence_pct": 87.2
+   },
+   {
+    "skill": "SWIFT",
+    "confidence": 0.8717,
+    "confidence_pct": 87.2
+   },
+   {
+    "skill": "XCODE",
+    "confidence": 0.8688,
+    "confidence_pct": 86.9
+   },
+   {
+    "skill": "CORDOVA",
+    "confidence": 0.8686,
+    "confidence_pct": 86.9
+   },
+   {
+    "skill": "REACT NATIVE",
+    "confidence": 0.8685,
+    "confidence_pct": 86.9
+   },
+   {
+    "skill": "IONIC",
+    "confidence": 0.8684,
+    "confidence_pct": 86.8
+   }
+  ]
+ },
+ {
+  "job_title": "Principal NLP Engineer",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "PYTHON",
+    "confidence": 0.9995,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "SQL",
+    "confidence": 0.8684,
+    "confidence_pct": 86.8
+   },
+   {
+    "skill": "PANDAS",
+    "confidence": 0.8067,
+    "confidence_pct": 80.7
+   },
+   {
+    "skill": "DEEP LEARNING",
+    "confidence": 0.8067,
+    "confidence_pct": 80.7
+   },
+   {
+    "skill": "R",
+    "confidence": 0.8067,
+    "confidence_pct": 80.7
+   },
+   {
+    "skill": "MACHINE LEARNING",
+    "confidence": 0.8065,
+    "confidence_pct": 80.7
+   },
+   {
+    "skill": "OPENCV",
+    "confidence": 0.805,
+    "confidence_pct": 80.5
+   },
+   {
+    "skill": "NUMPY",
+    "confidence": 0.8035,
+    "confidence_pct": 80.4
+   },
+   {
+    "skill": "NLP",
+    "confidence": 0.8018,
+    "confidence_pct": 80.2
+   },
+   {
+    "skill": "KERAS",
+    "confidence": 0.8017,
+    "confidence_pct": 80.2
+   }
+  ]
+ },
+ {
+  "job_title": "Principal Security Consultant",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "PYTHON",
+    "confidence": 0.9988,
+    "confidence_pct": 99.9
+   },
+   {
+    "skill": "UNIX",
+    "confidence": 0.9038,
+    "confidence_pct": 90.4
+   },
+   {
+    "skill": "LINUX",
+    "confidence": 0.9037,
+    "confidence_pct": 90.4
+   },
+   {
+    "skill": "BASH",
+    "confidence": 0.9035,
+    "confidence_pct": 90.4
+   },
+   {
+    "skill": "DEVSECOPS",
+    "confidence": 0.8806,
+    "confidence_pct": 88.1
+   },
+   {
+    "skill": "PENETRATION TESTING",
+    "confidence": 0.8797,
+    "confidence_pct": 88.0
+   },
+   {
+    "skill": "C#",
+    "confidence": 0.1233,
+    "confidence_pct": 12.3
+   },
+   {
+    "skill": "JAVA",
+    "confidence": 0.1038,
+    "confidence_pct": 10.4
+   }
+  ]
+ },
+ {
+  "job_title": "Principal Vue Developer",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "REST API",
+    "confidence": 0.9983,
+    "confidence_pct": 99.8
+   },
+   {
+    "skill": "JAVASCRIPT",
+    "confidence": 0.9577,
+    "confidence_pct": 95.8
+   },
+   {
+    "skill": "ANGULAR",
+    "confidence": 0.9335,
+    "confidence_pct": 93.4
+   },
+   {
+    "skill": "TYPESCRIPT",
+    "confidence": 0.9317,
+    "confidence_pct": 93.2
+   },
+   {
+    "skill": "GRAPHQL",
+    "confidence": 0.9315,
+    "confidence_pct": 93.2
+   },
+   {
+    "skill": "REDUX",
+    "confidence": 0.9284,
+    "confidence_pct": 92.8
+   },
+   {
+    "skill": "CSS3",
+    "confidence": 0.9284,
+    "confidence_pct": 92.8
+   },
+   {
+    "skill": "BOOTSTRAP",
+    "confidence": 0.9283,
+    "confidence_pct": 92.8
+   },
+   {
+    "skill": "HTML5",
+    "confidence": 0.9283,
+    "confidence_pct": 92.8
+   },
+   {
+    "skill": "JQUERY",
+    "confidence": 0.9283,
+    "confidence_pct": 92.8
+   }
+  ]
+ },
+ {
+  "job_title": "SQL Developer",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "MYSQL",
+    "confidence": 0.9994,
+    "confidence_pct": 99.9
+   },
+   {
+    "skill": "POSTGRESQL",
+    "confidence": 0.9933,
+    "confidence_pct": 99.3
+   },
+   {
+    "skill": "REDIS",
+    "confidence": 0.9859,
+    "confidence_pct": 98.6
+   },
+   {
+    "skill": "MONGODB",
+    "confidence": 0.9854,
+    "confidence_pct": 98.5
+   },
+   {
+    "skill": "SQL",
+    "confidence": 0.9482,
+    "confidence_pct": 94.8
+   },
+   {
+    "skill": "REDSHIFT",
+    "confidence": 0.938,
+    "confidence_pct": 93.8
+   },
+   {
+    "skill": "SNOWFLAKE",
+    "confidence": 0.938,
+    "confidence_pct": 93.8
+   },
+   {
+    "skill": "BIGQUERY",
+    "confidence": 0.9374,
+    "confidence_pct": 93.7
+   },
+   {
+    "skill": "ELASTICSEARCH",
+    "confidence": 0.9261,
+    "confidence_pct": 92.6
+   },
+   {
+    "skill": "NOSQL",
+    "confidence": 0.9257,
+    "confidence_pct": 92.6
+   }
+  ]
+ },
+ {
+  "job_title": "Senior Big Data Engineer",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "PYTHON",
+    "confidence": 0.9977,
+    "confidence_pct": 99.8
+   },
+   {
+    "skill": "SQL",
+    "confidence": 0.9138,
+    "confidence_pct": 91.4
+   },
+   {
+    "skill": "JAVA",
+    "confidence": 0.8953,
+    "confidence_pct": 89.5
+   },
+   {
+    "skill": "SNOWFLAKE",
+    "confidence": 0.85,
+    "confidence_pct": 85.0
+   },
+   {
+    "skill": "REDSHIFT",
+    "confidence": 0.8481,
+    "confidence_pct": 84.8
+   },
+   {
+    "skill": "BIGQUERY",
+    "confidence": 0.8467,
+    "confidence_pct": 84.7
+   },
+   {
+    "skill": "HADOOP",
+    "confidence": 0.8308,
+    "confidence_pct": 83.1
+   },
+   {
+    "skill": "AIRFLOW",
+    "confidence": 0.8298,
+    "confidence_pct": 83.0
+   },
+   {
+    "skill": "DATABRICKS",
+    "confidence": 0.8295,
+    "confidence_pct": 82.9
+   },
+   {
+    "skill": "DBT",
+    "confidence": 0.8292,
+    "confidence_pct": 82.9
+   }
+  ]
+ },
+ {
+  "job_title": "Senior Data Engineer",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "PYTHON",
+    "confidence": 0.9979,
+    "confidence_pct": 99.8
+   },
+   {
+    "skill": "SQL",
+    "confidence": 0.9048,
+    "confidence_pct": 90.5
+   },
+   {
+    "skill": "JAVA",
+    "confidence": 0.8682,
+    "confidence_pct": 86.8
+   },
+   {
+    "skill": "SNOWFLAKE",
+    "confidence": 0.8176,
+    "confidence_pct": 81.8
+   },
+   {
+    "skill": "REDSHIFT",
+    "confidence": 0.8154,
+    "confidence_pct": 81.5
+   },
+   {
+    "skill": "BIGQUERY",
+    "confidence": 0.8138,
+    "confidence_pct": 81.4
+   },
+   {
+    "skill": "HADOOP",
+    "confidence": 0.7969,
+    "confidence_pct": 79.7
+   },
+   {
+    "skill": "AIRFLOW",
+    "confidence": 0.7954,
+    "confidence_pct": 79.5
+   },
+   {
+    "skill": "DATABRICKS",
+    "confidence": 0.7951,
+    "confidence_pct": 79.5
+   },
+   {
+    "skill": "DBT",
+    "confidence": 0.7947,
+    "confidence_pct": 79.5
+   }
+  ]
+ },
+ {
+  "job_title": "Senior Embedded Software Engineer",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "C#",
+    "confidence": 0.9595,
+    "confidence_pct": 95.9
+   },
+   {
+    "skill": "C++",
+    "confidence": 0.9218,
+    "confidence_pct": 92.2
+   },
+   {
+    "skill": "C",
+    "confidence": 0.9216,
+    "confidence_pct": 92.2
+   },
+   {
+    "skill": "PYTHON",
+    "confidence": 0.4001,
+    "confidence_pct": 40.0
+   },
+   {
+    "skill": "JAVA",
+    "confidence": 0.2974,
+    "confidence_pct": 29.7
+   },
+   {
+    "skill": "CI/CD",
+    "confidence": 0.2495,
+    "confidence_pct": 24.9
+   },
+   {
+    "skill": "SQL",
+    "confidence": 0.2435,
+    "confidence_pct": 24.4
+   },
+   {
+    "skill": "GO",
+    "confidence": 0.2239,
+    "confidence_pct": 22.4
+   },
+   {
+    "skill": "BASH",
+    "confidence": 0.2169,
+    "confidence_pct": 21.7
+   },
+   {
+    "skill": "LINUX",
+    "confidence": 0.2168,
+    "confidence_pct": 21.7
+   }
+  ]
+ },
+ {
+  "job_title": "Senior Machine Learning Engineer",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "PYTHON",
+    "confidence": 0.9996,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "SQL",
+    "confidence": 0.8842,
+    "confidence_pct": 88.4
+   },
+   {
+    "skill": "DEEP LEARNING",
+    "confidence": 0.8324,
+    "confidence_pct": 83.2
+   },
+   {
+    "skill": "PANDAS",
+    "confidence": 0.8324,
+    "confidence_pct": 83.2
+   },
+   {
+    "skill": "R",
+    "confidence": 0.8323,
+    "confidence_pct": 83.2
+   },
+   {
+    "skill": "MACHINE LEARNING",
+    "confidence": 0.8322,
+    "confidence_pct": 83.2
+   },
+   {
+    "skill": "OPENCV",
+    "confidence": 0.8308,
+    "confidence_pct": 83.1
+   },
+   {
+    "skill": "NUMPY",
+    "confidence": 0.8296,
+    "confidence_pct": 83.0
+   },
+   {
+    "skill": "NLP",
+    "confidence": 0.8281,
+    "confidence_pct": 82.8
+   },
+   {
+    "skill": "KERAS",
+    "confidence": 0.828,
+    "confidence_pct": 82.8
+   }
+  ]
+ },
+ {
+  "job_title": "Senior SDET",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "PYTHON",
+    "confidence": 0.999,
+    "confidence_pct": 99.9
+   },
+   {
+    "skill": "JAVA",
+    "confidence": 0.9202,
+    "confidence_pct": 92.0
+   },
+   {
+    "skill": "JAVASCRIPT",
+    "confidence": 0.8627,
+    "confidence_pct": 86.3
+   },
+   {
+    "skill": "CI/CD",
+    "confidence": 0.855,
+    "confidence_pct": 85.5
+   },
+   {
+    "skill": "SELENIUM",
+    "confidence": 0.8171,
+    "confidence_pct": 81.7
+   },
+   {
+    "skill": "C#",
+    "confidence": 0.1367,
+    "confidence_pct": 13.7
+   },
+   {
+    "skill": "SQL",
+    "confidence": 0.1364,
+    "confidence_pct": 13.6
+   },
+   {
+    "skill": "LINUX",
+    "confidence": 0.104,
+    "confidence_pct": 10.4
+   },
+   {
+    "skill": "BASH",
+    "confidence": 0.1002,
+    "confidence_pct": 10.0
+   }
+  ]
+ },
+ {
+  "job_title": "Senior Tech Lead",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "PYTHON",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "JAVA",
+    "confidence": 0.9154,
+    "confidence_pct": 91.5
+   },
+   {
+    "skill": "SQL",
+    "confidence": 0.873,
+    "confidence_pct": 87.3
+   },
+   {
+    "skill": "GO",
+    "confidence": 0.8559,
+    "confidence_pct": 85.6
+   },
+   {
+    "skill": "JAVASCRIPT",
+    "confidence": 0.8558,
+    "confidence_pct": 85.6
+   },
+   {
+    "skill": "MYSQL",
+    "confidence": 0.8541,
+    "confidence_pct": 85.4
+   },
+   {
+    "skill": "POSTGRESQL",
+    "confidence": 0.8541,
+    "confidence_pct": 85.4
+   },
+   {
+    "skill": "C#",
+    "confidence": 0.8522,
+    "confidence_pct": 85.2
+   },
+   {
+    "skill": "CI/CD",
+    "confidence": 0.8513,
+    "confidence_pct": 85.1
+   },
+   {
+    "skill": "BASH",
+    "confidence": 0.8474,
+    "confidence_pct": 84.7
+   }
+  ]
+ },
+ {
+  "job_title": "Software Test Engineer",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "PYTHON",
+    "confidence": 0.999,
+    "confidence_pct": 99.9
+   },
+   {
+    "skill": "JAVA",
+    "confidence": 0.9324,
+    "confidence_pct": 93.2
+   },
+   {
+    "skill": "CI/CD",
+    "confidence": 0.9071,
+    "confidence_pct": 90.7
+   },
+   {
+    "skill": "JAVASCRIPT",
+    "confidence": 0.8725,
+    "confidence_pct": 87.2
+   },
+   {
+    "skill": "SELENIUM",
+    "confidence": 0.863,
+    "confidence_pct": 86.3
+   },
+   {
+    "skill": "C#",
+    "confidence": 0.1766,
+    "confidence_pct": 17.7
+   },
+   {
+    "skill": "SQL",
+    "confidence": 0.1648,
+    "confidence_pct": 16.5
+   },
+   {
+    "skill": "LINUX",
+    "confidence": 0.1478,
+    "confidence_pct": 14.8
+   },
+   {
+    "skill": "GO",
+    "confidence": 0.1475,
+    "confidence_pct": 14.7
+   },
+   {
+    "skill": "BASH",
+    "confidence": 0.145,
+    "confidence_pct": 14.5
+   }
+  ]
+ },
+ {
+  "job_title": "software engineer",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "PYTHON",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "JAVA",
+    "confidence": 0.9074,
+    "confidence_pct": 90.7
+   },
+   {
+    "skill": "C#",
+    "confidence": 0.9032,
+    "confidence_pct": 90.3
+   },
+   {
+    "skill": "CI/CD",
+    "confidence": 0.8811,
+    "confidence_pct": 88.1
+   },
+   {
+    "skill": "C",
+    "confidence": 0.8751,
+    "confidence_pct": 87.5
+   },
+   {
+    "skill": "C++",
+    "confidence": 0.8751,
+    "confidence_pct": 87.5
+   },
+   {
+    "skill": "SQL",
+    "confidence": 0.8478,
+    "confidence_pct": 84.8
+   },
+   {
+    "skill": "GO",
+    "confidence": 0.8401,
+    "confidence_pct": 84.0
+   },
+   {
+    "skill": "JAVASCRIPT",
+    "confidence": 0.8262,
+    "confidence_pct": 82.6
+   },
+   {
+    "skill": "BASH",
+    "confidence": 0.8261,
+    "confidence_pct": 82.6
+   }
+  ]
+ },
+ {
+  "job_title": "mobile developer flutter",
+  "matched_job_similarity": 0.8294,
+  "matched_job_similarity_pct": 82.9,
+  "skills": [
+   {
+    "skill": "JAVA",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "FLUTTER",
+    "confidence": 0.9332,
+    "confidence_pct": 93.3
+   },
+   {
+    "skill": "ANDROID",
+    "confidence": 0.9325,
+    "confidence_pct": 93.2
+   },
+   {
+    "skill": "IOS",
+    "confidence": 0.9324,
+    "confidence_pct": 93.2
+   },
+   {
+    "skill": "SWIFT",
+    "confidence": 0.9323,
+    "confidence_pct": 93.2
+   },
+   {
+    "skill": "DART",
+    "confidence": 0.931,
+    "confidence_pct": 93.1
+   },
+   {
+    "skill": "KOTLIN",
+    "confidence": 0.9285,
+    "confidence_pct": 92.9
+   },
+   {
+    "skill": "REACT NATIVE",
+    "confidence": 0.9275,
+    "confidence_pct": 92.7
+   },
+   {
+    "skill": "XCODE",
+    "confidence": 0.9261,
+    "confidence_pct": 92.6
+   },
+   {
+    "skill": "CORDOVA",
+    "confidence": 0.9238,
+    "confidence_pct": 92.4
+   }
+  ]
+ },
+ {
+  "job_title": "full stack web developer",
+  "matched_job_similarity": 0.685,
+  "matched_job_similarity_pct": 68.5,
+  "skills": [
+   {
+    "skill": "REST API",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "JAVASCRIPT",
+    "confidence": 0.9719,
+    "confidence_pct": 97.2
+   },
+   {
+    "skill": "ANGULAR",
+    "confidence": 0.969,
+    "confidence_pct": 96.9
+   },
+   {
+    "skill": "GRAPHQL",
+    "confidence": 0.969,
+    "confidence_pct": 96.9
+   },
+   {
+    "skill": "TYPESCRIPT",
+    "confidence": 0.9679,
+    "confidence_pct": 96.8
+   },
+   {
+    "skill": "REACT",
+    "confidence": 0.965,
+    "confidence_pct": 96.5
+   },
+   {
+    "skill": "HTML",
+    "confidence": 0.965,
+    "confidence_pct": 96.5
+   },
+   {
+    "skill": "CSS",
+    "confidence": 0.965,
+    "confidence_pct": 96.5
+   },
+   {
+    "skill": "HTML5",
+    "confidence": 0.965,
+    "confidence_pct": 96.5
+   },
+   {
+    "skill": "JQUERY",
+    "confidence": 0.965,
+    "confidence_pct": 96.5
+   }
+  ]
+ },
+ {
+  "job_title": "zzzz qqqq",
+  "matched_job_similarity": 0.0,
+  "matched_job_similarity_pct": 0.0,
+  "skills": [
+   {
+    "skill": "NLP",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "KERAS",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "OPENCV",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "PYTORCH",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "TENSORFLOW",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "PYTHON",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "DEEP LEARNING",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "NUMPY",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "PANDAS",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "LIGHTGBM",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   }
+  ]
+ },
+ {
+  "job_title": "software engineer",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "PYTHON",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "JAVA",
+    "confidence": 0.9074,
+    "confidence_pct": 90.7
+   },
+   {
+    "skill": "C#",
+    "confidence": 0.9032,
+    "confidence_pct": 90.3
+   },
+   {
+    "skill": "CI/CD",
+    "confidence": 0.8811,
+    "confidence_pct": 88.1
+   },
+   {
+    "skill": "C",
+    "confidence": 0.8751,
+    "confidence_pct": 87.5
+   },
+   {
+    "skill": "C++",
+    "confidence": 0.8751,
+    "confidence_pct": 87.5
+   },
+   {
+    "skill": "SQL",
+    "confidence": 0.8478,
+    "confidence_pct": 84.8
+   },
+   {
+    "skill": "GO",
+    "confidence": 0.8401,
+    "confidence_pct": 84.0
+   },
+   {
+    "skill": "JAVASCRIPT",
+    "confidence": 0.8262,
+    "confidence_pct": 82.6
+   },
+   {
+    "skill": "BASH",
+    "confidence": 0.8261,
+    "confidence_pct": 82.6
+   }
+  ]
+ },
+ {
+  "job_title": "Senior Backend Developer",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "PYTHON",
+    "confidence": 0.999,
+    "confidence_pct": 99.9
+   },
+   {
+    "skill": "JAVA",
+    "confidence": 0.995,
+    "confidence_pct": 99.5
+   },
+   {
+    "skill": "REST API",
+    "confidence": 0.9679,
+    "confidence_pct": 96.8
+   },
+   {
+    "skill": "C#",
+    "confidence": 0.9234,
+    "confidence_pct": 92.3
+   },
+   {
+    "skill": "MYSQL",
+    "confidence": 0.918,
+    "confidence_pct": 91.8
+   },
+   {
+    "skill": "POSTGRESQL",
+    "confidence": 0.9146,
+    "confidence_pct": 91.5
+   },
+   {
+    "skill": "REDIS",
+    "confidence": 0.9093,
+    "confidence_pct": 90.9
+   },
+   {
+    "skill": "MONGODB",
+    "confidence": 0.9092,
+    "confidence_pct": 90.9
+   },
+   {
+    "skill": "GO",
+    "confidence": 0.9031,
+    "confidence_pct": 90.3
+   },
+   {
+    "skill": "NODE.JS",
+    "confidence": 0.8812,
+    "confidence_pct": 88.1
+   }
+  ]
+ },
+ {
+  "job_title": "frontend dev (React)",
+  "matched_job_similarity": 0.4841,
+  "matched_job_similarity_pct": 48.4,
+  "skills": [
+   {
+    "skill": "SVELTE",
+    "confidence": 0.9997,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "VITE",
+    "confidence": 0.9997,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "EMBER.JS",
+    "confidence": 0.9996,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "REDUX",
+    "confidence": 0.9996,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "CSS3",
+    "confidence": 0.9996,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "SCSS",
+    "confidence": 0.9996,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "SASS",
+    "confidence": 0.9996,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "TAILWIND CSS",
+    "confidence": 0.9996,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "NUXT.JS",
+    "confidence": 0.9996,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "HTML5",
+    "confidence": 0.9995,
+    "confidence_pct": 100.0
+   }
+  ]
+ },
+ {
+  "job_title": "data scientist",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "PYTHON",
+    "confidence": 0.9995,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "SQL",
+    "confidence": 0.9976,
+    "confidence_pct": 99.8
+   },
+   {
+    "skill": "OPENCV",
+    "confidence": 0.8952,
+    "confidence_pct": 89.5
+   },
+   {
+    "skill": "NLP",
+    "confidence": 0.8952,
+    "confidence_pct": 89.5
+   },
+   {
+    "skill": "KERAS",
+    "confidence": 0.8952,
+    "confidence_pct": 89.5
+   },
+   {
+    "skill": "PYTORCH",
+    "confidence": 0.8951,
+    "confidence_pct": 89.5
+   },
+   {
+    "skill": "TENSORFLOW",
+    "confidence": 0.8951,
+    "confidence_pct": 89.5
+   },
+   {
+    "skill": "PANDAS",
+    "confidence": 0.895,
+    "confidence_pct": 89.5
+   },
+   {
+    "skill": "DEEP LEARNING",
+    "confidence": 0.895,
+    "confidence_pct": 89.5
+   },
+   {
+    "skill": "NUMPY",
+    "confidence": 0.895,
+    "confidence_pct": 89.5
+   }
+  ]
+ },
+ {
+  "job_title": "Machine Learning Engineer",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "PYTHON",
+    "confidence": 0.9995,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "SQL",
+    "confidence": 0.911,
+    "confidence_pct": 91.1
+   },
+   {
+    "skill": "PANDAS",
+    "confidence": 0.8733,
+    "confidence_pct": 87.3
+   },
+   {
+    "skill": "DEEP LEARNING",
+    "confidence": 0.8732,
+    "confidence_pct": 87.3
+   },
+   {
+    "skill": "R",
+    "confidence": 0.8732,
+    "confidence_pct": 87.3
+   },
+   {
+    "skill": "MACHINE LEARNING",
+    "confidence": 0.8731,
+    "confidence_pct": 87.3
+   },
+   {
+    "skill": "OPENCV",
+    "confidence": 0.8712,
+    "confidence_pct": 87.1
+   },
+   {
+    "skill": "NUMPY",
+    "confidence": 0.8695,
+    "confidence_pct": 87.0
+   },
+   {
+    "skill": "NLP",
+    "confidence": 0.8675,
+    "confidence_pct": 86.8
+   },
+   {
+    "skill": "KERAS",
+    "confidence": 0.8675,
+    "confidence_pct": 86.8
+   }
+  ]
+ },
+ {
+  "job_title": "devops",
+  "matched_job_similarity": 0.7194,
+  "matched_job_similarity_pct": 71.9,
+  "skills": [
+   {
+    "skill": "PYTHON",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "GO",
+    "confidence": 0.9999,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "TERRAFORM",
+    "confidence": 0.9999,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "AWS",
+    "confidence": 0.9999,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "GCP",
+    "confidence": 0.9999,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "LINUX",
+    "confidence": 0.9999,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "AZURE",
+    "confidence": 0.9998,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "BASH",
+    "confidence": 0.9998,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "CI/CD",
+    "confidence": 0.9998,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "UNIX",
+    "confidence": 0.9998,
+    "confidence_pct": 100.0
+   }
+  ]
+ },
+ {
+  "job_title": "cloud architect",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "VCP",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "TERRAGRUNT",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "GCP",
+    "confidence": 0.9999,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "SHELL",
+    "confidence": 0.9999,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "AWS",
+    "confidence": 0.9999,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "AZURE",
+    "confidence": 0.9999,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "ANSIBLE",
+    "confidence": 0.9999,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "LINKERD",
+    "confidence": 0.9999,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "SERVERLESS",
+    "confidence": 0.9999,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "JENKINS",
+    "confidence": 0.9999,
+    "confidence_pct": 100.0
+   }
+  ]
+ },
+ {
+  "job_title": "UI/UX designer",
+  "matched_job_similarity": 0.8422,
+  "matched_job_similarity_pct": 84.2,
+  "skills": [
+   {
+    "skill": "CSS3",
+    "confidence": 0.9997,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "JQUERY",
+    "confidence": 0.9997,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "VUE.JS",
+    "confidence": 0.9997,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "REACT",
+    "confidence": 0.9997,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "SVELTE",
+    "confidence": 0.9997,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "VITE",
+    "confidence": 0.9997,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "EMBER.JS",
+    "confidence": 0.9997,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "HTML5",
+    "confidence": 0.9997,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "REDUX",
+    "confidence": 0.9997,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "TAILWIND CSS",
+    "confidence": 0.9996,
+    "confidence_pct": 100.0
+   }
+  ]
+ },
+ {
+  "job_title": "mobile developer flutter",
+  "matched_job_similarity": 0.8294,
+  "matched_job_similarity_pct": 82.9,
+  "skills": [
+   {
+    "skill": "JAVA",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "FLUTTER",
+    "confidence": 0.9332,
+    "confidence_pct": 93.3
+   },
+   {
+    "skill": "ANDROID",
+    "confidence": 0.9325,
+    "confidence_pct": 93.2
+   },
+   {
+    "skill": "IOS",
+    "confidence": 0.9324,
+    "confidence_pct": 93.2
+   },
+   {
+    "skill": "SWIFT",
+    "confidence": 0.9323,
+    "confidence_pct": 93.2
+   },
+   {
+    "skill": "DART",
+    "confidence": 0.931,
+    "confidence_pct": 93.1
+   },
+   {
+    "skill": "KOTLIN",
+    "confidence": 0.9285,
+    "confidence_pct": 92.9
+   },
+   {
+    "skill": "REACT NATIVE",
+    "confidence": 0.9275,
+    "confidence_pct": 92.7
+   },
+   {
+    "skill": "XCODE",
+    "confidence": 0.9261,
+    "confidence_pct": 92.6
+   },
+   {
+    "skill": "CORDOVA",
+    "confidence": 0.9238,
+    "confidence_pct": 92.4
+   }
+  ]
+ },
+ {
+  "job_title": "android developer",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "JAVA",
+    "confidence": 0.9933,
+    "confidence_pct": 99.3
+   },
+   {
+    "skill": "FLUTTER",
+    "confidence": 0.9144,
+    "confidence_pct": 91.4
+   },
+   {
+    "skill": "DART",
+    "confidence": 0.9135,
+    "confidence_pct": 91.4
+   },
+   {
+    "skill": "ANDROID",
+    "confidence": 0.913,
+    "confidence_pct": 91.3
+   },
+   {
+    "skill": "IOS",
+    "confidence": 0.9128,
+    "confidence_pct": 91.3
+   },
+   {
+    "skill": "SWIFT",
+    "confidence": 0.9116,
+    "confidence_pct": 91.2
+   },
+   {
+    "skill": "XCODE",
+    "confidence": 0.9087,
+    "confidence_pct": 90.9
+   },
+   {
+    "skill": "CORDOVA",
+    "confidence": 0.9085,
+    "confidence_pct": 90.8
+   },
+   {
+    "skill": "REACT NATIVE",
+    "confidence": 0.9083,
+    "confidence_pct": 90.8
+   },
+   {
+    "skill": "IONIC",
+    "confidence": 0.9083,
+    "confidence_pct": 90.8
+   }
+  ]
+ },
+ {
+  "job_title": "QA tester",
+  "matched_job_similarity": 0.495,
+  "matched_job_similarity_pct": 49.5,
+  "skills": [
+   {
+    "skill": "PYTHON",
+    "confidence": 0.9988,
+    "confidence_pct": 99.9
+   },
+   {
+    "skill": "JAVA",
+    "confidence": 0.889,
+    "confidence_pct": 88.9
+   },
+   {
+    "skill": "JAVASCRIPT",
+    "confidence": 0.8868,
+    "confidence_pct": 88.7
+   },
+   {
+    "skill": "CI/CD",
+    "confidence": 0.8807,
+    "confidence_pct": 88.1
+   },
+   {
+    "skill": "SELENIUM",
+    "confidence": 0.8795,
+    "confidence_pct": 87.9
+   },
+   {
+    "skill": "DEVSECOPS",
+    "confidence": 0.1649,
+    "confidence_pct": 16.5
+   },
+   {
+    "skill": "PENETRATION TESTING",
+    "confidence": 0.1627,
+    "confidence_pct": 16.3
+   },
+   {
+    "skill": "LINUX",
+    "confidence": 0.1476,
+    "confidence_pct": 14.8
+   },
+   {
+    "skill": "BASH",
+    "confidence": 0.1452,
+    "confidence_pct": 14.5
+   },
+   {
+    "skill": "UNIX",
+    "confidence": 0.1439,
+    "confidence_pct": 14.4
+   }
+  ]
+ },
+ {
+  "job_title": "cyber security analyst",
+  "matched_job_similarity": 0.5482,
+  "matched_job_similarity_pct": 54.8,
+  "skills": [
+   {
+    "skill": "PYTHON",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "LINUX",
+    "confidence": 0.9039,
+    "confidence_pct": 90.4
+   },
+   {
+    "skill": "BASH",
+    "confidence": 0.9034,
+    "confidence_pct": 90.3
+   },
+   {
+    "skill": "UNIX",
+    "confidence": 0.8951,
+    "confidence_pct": 89.5
+   },
+   {
+    "skill": "PENETRATION TESTING",
+    "confidence": 0.8939,
+    "confidence_pct": 89.4
+   },
+   {
+    "skill": "DEVSECOPS",
+    "confidence": 0.8699,
+    "confidence_pct": 87.0
+   },
+   {
+    "skill": "SQL",
+    "confidence": 0.7203,
+    "confidence_pct": 72.0
+   },
+   {
+    "skill": "MACHINE LEARNING",
+    "confidence": 0.7203,
+    "confidence_pct": 72.0
+   },
+   {
+    "skill": "R",
+    "confidence": 0.7202,
+    "confidence_pct": 72.0
+   },
+   {
+    "skill": "PANDAS",
+    "confidence": 0.7196,
+    "confidence_pct": 72.0
+   }
+  ]
+ },
+ {
+  "job_title": "network administrator",
+  "matched_job_similarity": 0.6016,
+  "matched_job_similarity_pct": 60.2,
+  "skills": [
+   {
+    "skill": "SNOWFLAKE",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "MYSQL",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "POSTGRESQL",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "REDSHIFT",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "SQL",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "REDIS",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "BIGQUERY",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "MSSQL",
+    "confidence": 0.9999,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "CASSANDRA",
+    "confidence": 0.9999,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "ELASTICSEARCH",
+    "confidence": 0.9999,
+    "confidence_pct": 100.0
+   }
+  ]
+ },
+ {
+  "job_title": "database administrator",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "SNOWFLAKE",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "MYSQL",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "POSTGRESQL",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "REDSHIFT",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "SQL",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "REDIS",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "BIGQUERY",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "MSSQL",
+    "confidence": 0.9999,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "CASSANDRA",
+    "confidence": 0.9999,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "ELASTICSEARCH",
+    "confidence": 0.9999,
+    "confidence_pct": 100.0
+   }
+  ]
+ },
+ {
+  "job_title": "product manager",
+  "matched_job_similarity": 0.0,
+  "matched_job_similarity_pct": 0.0,
+  "skills": [
+   {
+    "skill": "NLP",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "KERAS",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "OPENCV",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "PYTORCH",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "TENSORFLOW",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "PYTHON",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "DEEP LEARNING",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "NUMPY",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "PANDAS",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "LIGHTGBM",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   }
+  ]
+ },
+ {
+  "job_title": "business analyst",
+  "matched_job_similarity": 0.7835,
+  "matched_job_similarity_pct": 78.4,
+  "skills": [
+   {
+    "skill": "PYTHON",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "LINUX",
+    "confidence": 0.8263,
+    "confidence_pct": 82.6
+   },
+   {
+    "skill": "BASH",
+    "confidence": 0.8259,
+    "confidence_pct": 82.6
+   },
+   {
+    "skill": "SQL",
+    "confidence": 0.8233,
+    "confidence_pct": 82.3
+   },
+   {
+    "skill": "MACHINE LEARNING",
+    "confidence": 0.8233,
+    "confidence_pct": 82.3
+   },
+   {
+    "skill": "R",
+    "confidence": 0.8232,
+    "confidence_pct": 82.3
+   },
+   {
+    "skill": "PANDAS",
+    "confidence": 0.8226,
+    "confidence_pct": 82.3
+   },
+   {
+    "skill": "DEEP LEARNING",
+    "confidence": 0.8222,
+    "confidence_pct": 82.2
+   },
+   {
+    "skill": "OPENCV",
+    "confidence": 0.8198,
+    "confidence_pct": 82.0
+   },
+   {
+    "skill": "NUMPY",
+    "confidence": 0.8189,
+    "confidence_pct": 81.9
+   }
+  ]
+ },
+ {
+  "job_title": "full stack web developer",
+  "matched_job_similarity": 0.685,
+  "matched_job_similarity_pct": 68.5,
+  "skills": [
+   {
+    "skill": "REST API",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "JAVASCRIPT",
+    "confidence": 0.9719,
+    "confidence_pct": 97.2
+   },
+   {
+    "skill": "ANGULAR",
+    "confidence": 0.969,
+    "confidence_pct": 96.9
+   },
+   {
+    "skill": "GRAPHQL",
+    "confidence": 0.969,
+    "confidence_pct": 96.9
+   },
+   {
+    "skill": "TYPESCRIPT",
+    "confidence": 0.9679,
+    "confidence_pct": 96.8
+   },
+   {
+    "skill": "REACT",
+    "confidence": 0.965,
+    "confidence_pct": 96.5
+   },
+   {
+    "skill": "HTML",
+    "confidence": 0.965,
+    "confidence_pct": 96.5
+   },
+   {
+    "skill": "CSS",
+    "confidence": 0.965,
+    "confidence_pct": 96.5
+   },
+   {
+    "skill": "HTML5",
+    "confidence": 0.965,
+    "confidence_pct": 96.5
+   },
+   {
+    "skill": "JQUERY",
+    "confidence": 0.965,
+    "confidence_pct": 96.5
+   }
+  ]
+ },
+ {
+  "job_title": "game developer",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "C#",
+    "confidence": 0.9275,
+    "confidence_pct": 92.8
+   },
+   {
+    "skill": "JAVA",
+    "confidence": 0.858,
+    "confidence_pct": 85.8
+   },
+   {
+    "skill": "C++",
+    "confidence": 0.826,
+    "confidence_pct": 82.6
+   },
+   {
+    "skill": "JAVASCRIPT",
+    "confidence": 0.808,
+    "confidence_pct": 80.8
+   },
+   {
+    "skill": "MYSQL",
+    "confidence": 0.7734,
+    "confidence_pct": 77.3
+   },
+   {
+    "skill": "PYTHON",
+    "confidence": 0.7525,
+    "confidence_pct": 75.3
+   },
+   {
+    "skill": "GO",
+    "confidence": 0.7478,
+    "confidence_pct": 74.8
+   },
+   {
+    "skill": "C",
+    "confidence": 0.7331,
+    "confidence_pct": 73.3
+   },
+   {
+    "skill": "TYPESCRIPT",
+    "confidence": 0.725,
+    "confidence_pct": 72.5
+   },
+   {
+    "skill": "ANDROID",
+    "confidence": 0.6993,
+    "confidence_pct": 69.9
+   }
+  ]
+ },
+ {
+  "job_title": "IT support",
+  "matched_job_similarity": 0.7912,
+  "matched_job_similarity_pct": 79.1,
+  "skills": [
+   {
+    "skill": "PYTHON",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "GCP",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "AWS",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "GO",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "AZURE",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "JAVA",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "JAVASCRIPT",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "MYSQL",
+    "confidence": 0.9999,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "BASH",
+    "confidence": 0.9999,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "TERRAFORM",
+    "confidence": 0.9999,
+    "confidence_pct": 100.0
+   }
+  ]
+ },
+ {
+  "job_title": "penetration tester",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "PYTHON",
+    "confidence": 0.9977,
+    "confidence_pct": 99.8
+   },
+   {
+    "skill": "UNIX",
+    "confidence": 0.9127,
+    "confidence_pct": 91.3
+   },
+   {
+    "skill": "LINUX",
+    "confidence": 0.9126,
+    "confidence_pct": 91.3
+   },
+   {
+    "skill": "BASH",
+    "confidence": 0.9124,
+    "confidence_pct": 91.2
+   },
+   {
+    "skill": "DEVSECOPS",
+    "confidence": 0.9084,
+    "confidence_pct": 90.8
+   },
+   {
+    "skill": "PENETRATION TESTING",
+    "confidence": 0.9076,
+    "confidence_pct": 90.8
+   }
+  ]
+ },
+ {
+  "job_title": "data engineer big data",
+  "matched_job_similarity": 0.9574,
+  "matched_job_similarity_pct": 95.7,
+  "skills": [
+   {
+    "skill": "PYTHON",
+    "confidence": 0.996,
+    "confidence_pct": 99.6
+   },
+   {
+    "skill": "SQL",
+    "confidence": 0.9514,
+    "confidence_pct": 95.1
+   },
+   {
+    "skill": "JAVA",
+    "confidence": 0.8925,
+    "confidence_pct": 89.3
+   },
+   {
+    "skill": "SNOWFLAKE",
+    "confidence": 0.8708,
+    "confidence_pct": 87.1
+   },
+   {
+    "skill": "REDSHIFT",
+    "confidence": 0.869,
+    "confidence_pct": 86.9
+   },
+   {
+    "skill": "BIGQUERY",
+    "confidence": 0.8676,
+    "confidence_pct": 86.8
+   },
+   {
+    "skill": "HADOOP",
+    "confidence": 0.8617,
+    "confidence_pct": 86.2
+   },
+   {
+    "skill": "AIRFLOW",
+    "confidence": 0.8604,
+    "confidence_pct": 86.0
+   },
+   {
+    "skill": "DATABRICKS",
+    "confidence": 0.8602,
+    "confidence_pct": 86.0
+   },
+   {
+    "skill": "DBT",
+    "confidence": 0.8598,
+    "confidence_pct": 86.0
+   }
+  ]
+ },
+ {
+  "job_title": "AI researcher",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "NLP",
+    "confidence": 0.9997,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "KERAS",
+    "confidence": 0.9997,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "OPENCV",
+    "confidence": 0.9997,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "PYTORCH",
+    "confidence": 0.9997,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "TENSORFLOW",
+    "confidence": 0.9997,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "PYTHON",
+    "confidence": 0.9996,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "DEEP LEARNING",
+    "confidence": 0.9996,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "NUMPY",
+    "confidence": 0.9996,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "PANDAS",
+    "confidence": 0.9996,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "LIGHTGBM",
+    "confidence": 0.9996,
+    "confidence_pct": 100.0
+   }
+  ]
+ },
+ {
+  "job_title": "Pengembang Perangkat Lunak",
+  "matched_job_similarity": 0.0,
+  "matched_job_similarity_pct": 0.0,
+  "skills": [
+   {
+    "skill": "NLP",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "KERAS",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "OPENCV",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "PYTORCH",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "TENSORFLOW",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "PYTHON",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "DEEP LEARNING",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "NUMPY",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "PANDAS",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "LIGHTGBM",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   }
+  ]
+ },
+ {
+  "job_title": "analis data",
+  "matched_job_similarity": 0.6214,
+  "matched_job_similarity_pct": 62.1,
+  "skills": [
+   {
+    "skill": "SQL",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "PYTHON",
+    "confidence": 1.0,
+    "confidence_pct": 100.0
+   },
+   {
+    "skill": "SNOWFLAKE",
+    "confidence": 0.8549,
+    "confidence_pct": 85.5
+   },
+   {
+    "skill": "SCALA",
+    "confidence": 0.8541,
+    "confidence_pct": 85.4
+   },
+   {
+    "skill": "HADOOP",
+    "confidence": 0.8539,
+    "confidence_pct": 85.4
+   },
+   {
+    "skill": "REDSHIFT",
+    "confidence": 0.8527,
+    "confidence_pct": 85.3
+   },
+   {
+    "skill": "BIGQUERY",
+    "confidence": 0.8502,
+    "confidence_pct": 85.0
+   },
+   {
+    "skill": "AIRFLOW",
+    "confidence": 0.8421,
+    "confidence_pct": 84.2
+   },
+   {
+    "skill": "DATABRICKS",
+    "confidence": 0.8385,
+    "confidence_pct": 83.8
+   },
+   {
+    "skill": "JAVA",
+    "confidence": 0.8382,
+    "confidence_pct": 83.8
+   }
+  ]
+ },
+ {
+  "job_title": "zzzz qqqq",
+  "matched_job_similarity": 0.0,
+  "matched_job_similarity_pct": 0.0,
+  "skills": [
+   {
+    "skill": "NLP",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "KERAS",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "OPENCV",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "PYTORCH",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "TENSORFLOW",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "PYTHON",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "DEEP LEARNING",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "NUMPY",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "PANDAS",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "LIGHTGBM",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   }
+  ]
+ },
+ {
+  "job_title": "a",
+  "matched_job_similarity": 0.0,
+  "matched_job_similarity_pct": 0.0,
+  "skills": [
+   {
+    "skill": "NLP",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "KERAS",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "OPENCV",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "PYTORCH",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "TENSORFLOW",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "PYTHON",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "DEEP LEARNING",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "NUMPY",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "PANDAS",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "LIGHTGBM",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   }
+  ]
+ },
+ {
+  "job_title": "123",
+  "matched_job_similarity": 0.0,
+  "matched_job_similarity_pct": 0.0,
+  "skills": [
+   {
+    "skill": "NLP",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "KERAS",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "OPENCV",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "PYTORCH",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "TENSORFLOW",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "PYTHON",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "DEEP LEARNING",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "NUMPY",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "PANDAS",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "LIGHTGBM",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   }
+  ]
+ },
+ {
+  "job_title": "chef",
+  "matched_job_similarity": 0.0,
+  "matched_job_similarity_pct": 0.0,
+  "skills": [
+   {
+    "skill": "NLP",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "KERAS",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "OPENCV",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "PYTORCH",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "TENSORFLOW",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "PYTHON",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "DEEP LEARNING",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "NUMPY",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "PANDAS",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "LIGHTGBM",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   }
+  ]
+ },
+ {
+  "job_title": "Ingénieur logiciel",
+  "matched_job_similarity": 0.0,
+  "matched_job_similarity_pct": 0.0,
+  "skills": [
+   {
+    "skill": "NLP",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "KERAS",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "OPENCV",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "PYTORCH",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "TENSORFLOW",
+    "confidence": 0.5997,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "PYTHON",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "DEEP LEARNING",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "NUMPY",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "PANDAS",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   },
+   {
+    "skill": "LIGHTGBM",
+    "confidence": 0.5996,
+    "confidence_pct": 60.0
+   }
+  ]
+ },
+ {
+  "job_title": "SECURITY ENGINEER!!!",
+  "matched_job_similarity": 1.0,
+  "matched_job_similarity_pct": 100.0,
+  "skills": [
+   {
+    "skill": "PYTHON",
+    "confidence": 0.999,
+    "confidence_pct": 99.9
+   },
+   {
+    "skill": "LINUX",
+    "confidence": 0.8788,
+    "confidence_pct": 87.9
+   },
+   {
+    "skill": "UNIX",
+    "confidence": 0.8788,
+    "confidence_pct": 87.9
+   },
+   {
+    "skill": "BASH",
+    "confidence": 0.8784,
+    "confidence_pct": 87.8
+   },
+   {
+    "skill": "DEVSECOPS",
+    "confidence": 0.8264,
+    "confidence_pct": 82.6
+   },
+   {
+    "skill": "PENETRATION TESTING",
+    "confidence": 0.8181,
+    "confidence_pct": 81.8
+   },
+   {
+    "skill": "JAVA",
+    "confidence": 0.1303,
+    "confidence_pct": 13.0
+   },
+   {
+    "skill": "CI/CD",
+    "confidence": 0.1137,
+    "confidence_pct": 11.4
+   },
+   {
+    "skill": "SQL",
+    "confidence": 0.1131,
+    "confidence_pct": 11.3
+   },
+   {
+    "skill": "GO",
+    "confidence": 0.106,
+    "confidence_pct": 10.6
+   }
+  ]
+ }
+]

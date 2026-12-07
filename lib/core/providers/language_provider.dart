@@ -168,6 +168,10 @@ const Map<String, String> _en = {
   'devhub.projects_for_you': 'Mini Projects for You',
   'devhub.no_projects': 'No projects available yet.',
   'devhub.not_submitted': 'Not submitted yet',
+  'devhub.skill_map_empty': 'Take the initial assessment to map your skills.',
+  'devhub.legend_current': 'Your level',
+  'devhub.legend_required': 'Required for your role',
+  'devhub.load_failed': "Couldn't load projects.",
   'devhub.code_review_title': 'AI Code Review',
   'devhub.code_review_desc': 'Submit code from your mini project and get specific feedback just like a senior developer\'s code review.',
   'devhub.code_review_item1': 'Clean Code & Best Practices',
@@ -182,6 +186,7 @@ const Map<String, String> _en = {
   'simulation.options_title': 'Choose a Simulation Mode',
   'simulation.options_desc': 'Interactive scenarios with real Indonesian companies and roles',
   'simulation.failed_eval': 'Could not generate your evaluation. Please try again.',
+  'simulation.ai_unavailable': 'The AI is unavailable right now, so the interviewer is using standard questions.',
   'simulation.try_another': 'Try Another Simulation',
   'simulation.interesting_questions': 'Interesting Questions',
   'simulation.no_history': 'No simulation history found. Start a new session above!',
@@ -397,6 +402,10 @@ const Map<String, String> _id = {
   'devhub.projects_for_you': 'Mini Proyek untuk Anda',
   'devhub.no_projects': 'Belum ada proyek yang tersedia.',
   'devhub.not_submitted': 'Belum diajukan',
+  'devhub.skill_map_empty': 'Ikuti asesmen awal untuk memetakan keterampilan Anda.',
+  'devhub.legend_current': 'Level Anda',
+  'devhub.legend_required': 'Dibutuhkan untuk peran Anda',
+  'devhub.load_failed': 'Gagal memuat proyek.',
   'devhub.code_review_title': 'Tinjauan Kode AI',
   'devhub.code_review_desc': 'Kirim kode dari proyek mini Anda dan dapatkan umpan balik khusus seperti tinjauan kode developer senior.',
   'devhub.code_review_item1': 'Kode Bersih & Praktik Terbaik',
@@ -411,6 +420,7 @@ const Map<String, String> _id = {
   'simulation.options_title': 'Pilih Mode Simulasi',
   'simulation.options_desc': 'Skenario interaktif dengan perusahaan dan peran nyata di Indonesia',
   'simulation.failed_eval': 'Gagal membuat evaluasi Anda. Silakan coba lagi.',
+  'simulation.ai_unavailable': 'AI sedang tidak tersedia, jadi pewawancara memakai pertanyaan standar.',
   'simulation.try_another': 'Coba Simulasi Lain',
   'simulation.interesting_questions': 'Pertanyaan Menarik',
   'simulation.no_history': 'Riwayat simulasi tidak ditemukan. Mulai sesi baru di atas!',
@@ -623,6 +633,10 @@ const Map<String, String> _jp = {
   'devhub.projects_for_you': 'あなた向けのミニプロジェクト',
   'devhub.no_projects': '利用可能なプロジェクトはまだありません。',
   'devhub.not_submitted': 'まだ提出されていません',
+  'devhub.skill_map_empty': '初回アセスメントを受けてスキルをマッピングしましょう。',
+  'devhub.legend_current': 'あなたのレベル',
+  'devhub.legend_required': '役割に必要なレベル',
+  'devhub.load_failed': 'プロジェクトを読み込めませんでした。',
   'devhub.code_review_title': 'AIコードレビュー',
   'devhub.code_review_desc': 'ミニプロジェクトのコードを提出し、シニア開発者のコードレビューのような具体的なフィードバックを受け取ります。',
   'devhub.code_review_item1': 'クリーンコードとベストプラクティス',
@@ -637,6 +651,7 @@ const Map<String, String> _jp = {
   'simulation.options_title': 'シミュレーションモードを選択',
   'simulation.options_desc': 'インドネシアの実際の企業や役割とのインタラクティブなシナリオ',
   'simulation.failed_eval': '評価レポートを生成できませんでした。もう一度お試しください。',
+  'simulation.ai_unavailable': '現在AIを利用できないため、面接官は標準の質問を使用しています。',
   'simulation.try_another': '別のシミュレーションを試す',
   'simulation.interesting_questions': '興味深い質問',
   'simulation.no_history': 'シミュレーション履歴が見つかりません。上で新しいセッションを開始してください！',
@@ -756,8 +771,7 @@ String appTranslate(AppLanguage lang, String key) {
 }
 
 /// Holds the app-wide [AppLanguage] and persists the user's choice across
-/// launches via shared_preferences. Mirrors the website's LanguageProvider,
-/// which stores the same code under localStorage('wirapath-language').
+/// launches via shared_preferences.
 class LanguageNotifier extends Notifier<AppLanguage> {
   static const String _prefsKey = 'app_language';
 

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:wirapath/core/theme/app_theme.dart';
-import 'package:wirapath/features/simulation/presentation/pages/career_simulation_page.dart';
+import 'package:proxima/core/theme/app_theme.dart';
+import 'package:proxima/features/simulation/presentation/pages/career_simulation_page.dart';
 
 void main() {
   testWidgets('CareerSimulationPage renders jobdesk analyzer state without errors', (WidgetTester tester) async {
