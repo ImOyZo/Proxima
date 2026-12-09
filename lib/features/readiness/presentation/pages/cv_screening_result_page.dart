@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/screening/document_screener.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 
 class CvScreeningResultPage extends StatelessWidget {
-  /// Real analysis result from `POST /api/cv-screening/upload`. When null
-  /// (e.g. the page is opened directly) we fall back to illustrative content.
+  /// The screening result from ApiService.uploadCvScreening. When null (the
+  /// page was opened without one) an empty state is shown.
   final Map<String, dynamic>? result;
 
   const CvScreeningResultPage({super.key, this.result});
@@ -29,6 +30,23 @@ class CvScreeningResultPage extends StatelessWidget {
       return raw.map((e) => e.toString()).where((e) => e.trim().isNotEmpty).toList();
     }
     return const [];
+  }
+
+  /// Rubric parts as (label, points, maximum), in the screener's order.
+  List<(String, int, int)> get _rubric {
+    final raw = result?['rubric'];
+    if (raw is! Map) return const [];
+    const labels = {
+      'education': 'Education',
+      'experience': 'Experience & Projects',
+      'skills': 'Skills for the Target Role',
+      'presentation': 'Presentation',
+    };
+    return [
+      for (final e in DocumentScreener.rubrics[ScreeningKind.cv]!.entries)
+        if (raw[e.key] is num)
+          (labels[e.key] ?? e.key, (raw[e.key] as num).round().clamp(0, e.value), e.value),
+    ];
   }
 
   ({String label, Color color}) get _status {
@@ -58,8 +76,10 @@ class CvScreeningResultPage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text("Your CV has been reviewed", style: AppTextStyles.heading1.copyWith(fontSize: 18)),
-                    const SizedBox(height: 16),
+                    if (hasRealData) ...[
+                      Text("Your CV has been reviewed", style: AppTextStyles.heading1.copyWith(fontSize: 18)),
+                      const SizedBox(height: 16),
+                    ],
 
                     if (hasRealData) ...[
                       _buildScoreCard(context),
@@ -71,6 +91,13 @@ class CvScreeningResultPage extends StatelessWidget {
                             "Your CV has been analyzed. Review the strengths and recommendations below to improve your screening match.",
                         style: AppTextStyles.bodySmall.copyWith(height: 1.5, color: Theme.of(context).colorScheme.onSurface),
                       ),
+                      if (_rubric.isNotEmpty) ...[
+                        const SizedBox(height: 32),
+                        _buildSectionTitle(Icons.menu, "Score by Category"),
+                        const SizedBox(height: 16),
+                        for (final (label, points, max) in _rubric)
+                          _buildScoreRow(context, label, points / max, "$points/$max"),
+                      ],
                       const SizedBox(height: 32),
                       _buildSectionTitle(Icons.check_circle, "What's Already Good"),
                       const SizedBox(height: 16),
@@ -92,29 +119,25 @@ class CvScreeningResultPage extends StatelessWidget {
                         ...recommendations.map((r) => _buildIssueItem(context, Icons.arrow_forward, AppColors.primaryBlue, r)),
                       ],
                     ] else ...[
-                      _buildCvPreviewMock(context),
-                      const SizedBox(height: 32),
-                      _buildSectionTitle(Icons.star, "AI Review Summary"),
-                      const SizedBox(height: 12),
-                      Text(
-                        "Your CV already has a solid foundation. It includes work experience, listed skills, and a fairly clean format. However, there are 3 critical areas that need improvement to pass ATS screening and capture a recruiter's attention within the first 6 seconds.",
-                        style: AppTextStyles.bodySmall.copyWith(height: 1.5, color: Theme.of(context).colorScheme.onSurface),
+                      const SizedBox(height: 48),
+                      Center(
+                        child: Column(
+                          children: [
+                            Icon(Icons.description_outlined, size: 56, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.3)),
+                            const SizedBox(height: 12),
+                            Text(
+                              "No screening result to show. Upload your CV to get an AI review.",
+                              textAlign: TextAlign.center,
+                              style: AppTextStyles.bodySmall.copyWith(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+                            ),
+                            const SizedBox(height: 16),
+                            OutlinedButton(
+                              onPressed: () => context.go('/cv-screening'),
+                              child: const Text('Upload CV'),
+                            ),
+                          ],
+                        ),
                       ),
-                      const SizedBox(height: 32),
-                      _buildSectionTitle(Icons.menu, "Score by Category"),
-                      const SizedBox(height: 16),
-                      _buildScoreRow(context, "Structure & Completeness", 0.55, "55%", "Mostly complete, some details missing."),
-                      _buildScoreRow(context, "Content Quality", 0.48, "48%", "Needs stronger, more impactful content."),
-                      _buildScoreRow(context, "Skills & Keywords", 0.60, "60%", "Not fully optimized yet."),
-                      _buildScoreRow(context, "Format & ATS Compatibility", 0.78, "78%", "Clean and ATS-friendly."),
-                      _buildScoreRow(context, "First Impression", 0.58, "58%", "Good, but not standout."),
-                      const SizedBox(height: 32),
-                      _buildSectionTitle(Icons.check_circle, "What's Already Good"),
-                      const SizedBox(height: 16),
-                      _buildGoodItem("Photo and contact details are complete"),
-                      _buildGoodItem("Work experience is well-structured"),
-                      _buildGoodItem("CV length is ideal (1 page)"),
-                      _buildGoodItem("No significant typos found"),
                     ],
 
                     const SizedBox(height: 32),
@@ -232,63 +255,6 @@ class CvScreeningResultPage extends StatelessWidget {
     );
   }
 
-  Widget _buildCvPreviewMock(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      height: 300,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF9FAFB),
-        border: Border.all(color: Theme.of(context).dividerColor),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text("John Doe", style: AppTextStyles.heading1.copyWith(fontSize: 24, color: const Color(0xFF1E293B))),
-          Text("Front End Developer", style: AppTextStyles.bodySmall.copyWith(color: const Color(0xFF64748B))),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              const Icon(Icons.email, size: 10, color: Color(0xFF64748B)),
-              const SizedBox(width: 4),
-              Text("john.doe@email.com", style: AppTextStyles.bodySmall.copyWith(fontSize: 8, color: const Color(0xFF64748B))),
-              const SizedBox(width: 12),
-              const Icon(Icons.phone, size: 10, color: Color(0xFF64748B)),
-              const SizedBox(width: 4),
-              Text("+65 8123 4567", style: AppTextStyles.bodySmall.copyWith(fontSize: 8, color: const Color(0xFF64748B))),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Text("Professional Summary", style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.bold, fontSize: 12)),
-          const SizedBox(height: 4),
-          Text(
-            "Recent Computer Science graduate with a passion for front end development. Proficient in React, Next.js, and modern JavaScript libraries. Eager to leverage academic background and internship experience to build responsive and user-friendly web applications.",
-            style: AppTextStyles.bodySmall.copyWith(fontSize: 8, color: const Color(0xFF475569)),
-          ),
-          const SizedBox(height: 16),
-          Text("Skills", style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.bold, fontSize: 12)),
-          const SizedBox(height: 4),
-          Row(
-            children: [
-              Container(padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2), decoration: BoxDecoration(color: const Color(0xFFE2E8F0), borderRadius: BorderRadius.circular(4)), child: Text("Core", style: AppTextStyles.bodySmall.copyWith(fontSize: 8, color: const Color(0xFF1E293B)))),
-              const SizedBox(width: 4),
-              Text("React 18, TypeScript, Next.js", style: AppTextStyles.bodySmall.copyWith(fontSize: 8, color: const Color(0xFF475569))),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Row(
-            children: [
-              Container(padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2), decoration: BoxDecoration(color: const Color(0xFFE2E8F0), borderRadius: BorderRadius.circular(4)), child: Text("Styling", style: AppTextStyles.bodySmall.copyWith(fontSize: 8, color: const Color(0xFF1E293B)))),
-              const SizedBox(width: 4),
-              Text("Tailwind CSS, CSS Modules", style: AppTextStyles.bodySmall.copyWith(fontSize: 8, color: const Color(0xFF475569))),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildSectionTitle(IconData icon, String title) {
     return Row(
       children: [
@@ -306,7 +272,7 @@ class CvScreeningResultPage extends StatelessWidget {
     );
   }
 
-  Widget _buildScoreRow(BuildContext context, String title, double progress, String percent, String subtitle) {
+  Widget _buildScoreRow(BuildContext context, String title, double progress, String percent) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Column(
@@ -329,8 +295,6 @@ class CvScreeningResultPage extends StatelessWidget {
               Text(percent, style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.bold)),
             ],
           ),
-          const SizedBox(height: 4),
-          Text(subtitle, style: AppTextStyles.bodySmall.copyWith(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4), fontSize: 10)),
         ],
       ),
     );

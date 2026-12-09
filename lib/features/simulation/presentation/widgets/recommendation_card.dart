@@ -120,9 +120,11 @@ class RecommendationCard extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
+                      if (recommendation.estimatedTime.isNotEmpty || recommendation.difficulty.isNotEmpty) ...[
                       const SizedBox(height: 6),
                       Row(
                         children: [
+                          if (recommendation.estimatedTime.isNotEmpty) ...[
                           // Time estimate
                           Icon(
                             Icons.schedule_outlined,
@@ -138,6 +140,8 @@ class RecommendationCard extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: 12),
+                          ],
+                          if (recommendation.difficulty.isNotEmpty)
                           // Difficulty badge
                           Container(
                             padding: const EdgeInsets.symmetric(
@@ -159,6 +163,7 @@ class RecommendationCard extends StatelessWidget {
                           ),
                         ],
                       ),
+                      ],
                     ],
                   ),
                 ),

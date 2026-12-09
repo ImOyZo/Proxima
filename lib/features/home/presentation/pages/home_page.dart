@@ -176,7 +176,7 @@ class HomePage extends ConsumerWidget {
                     onViewAll: () => context.go('/profile'),
                   ),
                   const SizedBox(height: 16),
-                  _buildAchievementList(context, lang),
+                  _buildAchievementList(context, ref, lang),
                   const SizedBox(height: 32),
 
                   // Quick Actions — mirrors web QuickActionsCard
@@ -1108,22 +1108,107 @@ class HomePage extends ConsumerWidget {
     );
   }
 
-  Widget _buildAchievementList(BuildContext context, AppLanguage lang) {
+  static const List<String> _months = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
+
+  static String _formatDate(DateTime d) {
+    final local = d.toLocal();
+    return '${_months[local.month - 1]} ${local.day}, ${local.year}';
+  }
+
+  /// Wins timeline: the user's latest assessment, mini-project submissions
+  /// and finished simulations, newest first.
+  Widget _buildAchievementList(BuildContext context, WidgetRef ref, AppLanguage lang) {
+    final projects = ref.watch(miniProjectsProvider).value ?? const [];
+    final sessions = ref.watch(userSimulationSessionsProvider).value ?? const [];
+    final analytics = ref.watch(assessmentAnalyticsProvider).value;
+
+    final wins = <({DateTime date, IconData icon, String title, String subtitle, int? score})>[];
+    if (analytics != null && analytics['has_assessment'] == true) {
+      final date = DateTime.tryParse(analytics['completed_at']?.toString() ?? '');
+      final score = analytics['score_percentage'];
+      if (date != null) {
+        wins.add((
+          date: date,
+          icon: Icons.quiz_outlined,
+          title: appTranslate(lang, 'home.win_assessment'),
+          subtitle: '${analytics['correct_answers']}/${analytics['total_questions']} ${appTranslate(lang, 'home.win_correct')}',
+          score: score is num ? score.round() : null,
+        ));
+      }
+    }
+    for (final p in projects) {
+      final date = p.reviewedAt ?? p.submittedAt;
+      if (date == null) continue;
+      wins.add((
+        date: date,
+        icon: Icons.code,
+        title: p.title,
+        subtitle: appTranslate(lang, p.overallScore != null ? 'home.win_project_reviewed' : 'home.win_project_submitted'),
+        score: p.overallScore?.round(),
+      ));
+    }
+    for (final s in sessions) {
+      if (s.status != 'completed') continue;
+      wins.add((
+        date: s.updatedAt,
+        icon: switch (s.type) {
+          'salary' => Icons.account_balance_wallet_outlined,
+          'career' => Icons.work_outline_rounded,
+          _ => Icons.record_voice_over_outlined,
+        },
+        title: s.role,
+        subtitle: appTranslate(lang, switch (s.type) {
+          'salary' => 'home.win_salary',
+          'career' => 'home.win_workplace',
+          _ => s.englishOnly ? 'home.win_english' : 'home.win_interview',
+        }),
+        score: s.score,
+      ));
+    }
+    wins.sort((a, b) => b.date.compareTo(a.date));
+
+    if (wins.isEmpty) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardColor,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Theme.of(context).dividerColor),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.emoji_events_outlined, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4)),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                appTranslate(lang, 'home.wins_empty'),
+                style: AppTextStyles.bodySmall.copyWith(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     return SizedBox(
       height: 180,
-      child: ListView(
+      child: ListView.separated(
         scrollDirection: Axis.horizontal,
         clipBehavior: Clip.none,
-        children: [
-          _buildAchievementCard(context, lang, "Mar 8, 2026", "React Testing\nFundamentals", "Meta Front-End\nDeveloper (Module 5)", "30%", 0.3),
-          const SizedBox(width: 16),
-          _buildAchievementCard(context, lang, "Mar 2, 2026", "CSS Responsive\nMastery", "W3C FWD Certificate\n(Module 3)", "90%", 0.9),
-        ],
+        itemCount: wins.length > 10 ? 10 : wins.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 16),
+        itemBuilder: (context, i) {
+          final w = wins[i];
+          return _buildAchievementCard(context, lang, _formatDate(w.date), w.icon, w.title, w.subtitle, w.score);
+        },
       ),
     );
   }
 
-  Widget _buildAchievementCard(BuildContext context, AppLanguage lang, String date, String title, String subtitle, String progressText, double progress) {
+  Widget _buildAchievementCard(BuildContext context, AppLanguage lang, String date, IconData icon, String title, String subtitle, int? score) {
     return Container(
       width: 240,
       padding: const EdgeInsets.all(16),
@@ -1154,14 +1239,14 @@ class HomePage extends ConsumerWidget {
                   color: Color(0xFFE1F0FF),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.code, color: AppColors.primaryBlue),
+                child: Icon(icon, color: AppColors.primaryBlue),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.bold, color: AppColors.primaryBlue)),
+                    Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.bold, color: AppColors.primaryBlue)),
                     const SizedBox(height: 4),
                     Text(subtitle, style: AppTextStyles.bodySmall.copyWith(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6), fontSize: 10)),
                   ],
@@ -1170,21 +1255,24 @@ class HomePage extends ConsumerWidget {
             ],
           ),
           const Spacer(),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(appTranslate(lang, 'common.progress'), style: AppTextStyles.bodySmall.copyWith(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6), fontSize: 10)),
-              Text(progressText, style: AppTextStyles.bodySmall.copyWith(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6), fontSize: 10)),
-            ],
-          ),
-          const SizedBox(height: 4),
-          LinearProgressIndicator(
-            value: progress,
-            backgroundColor: Theme.of(context).dividerColor,
-            color: const Color(0xFFFFA600),
-            minHeight: 4,
-            borderRadius: BorderRadius.circular(2),
-          ),
+          if (score != null) ...[
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(appTranslate(lang, 'home.win_score'), style: AppTextStyles.bodySmall.copyWith(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6), fontSize: 10)),
+                Text('$score/100', style: AppTextStyles.bodySmall.copyWith(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6), fontSize: 10)),
+              ],
+            ),
+            const SizedBox(height: 4),
+            LinearProgressIndicator(
+              value: score.clamp(0, 100) / 100,
+              backgroundColor: Theme.of(context).dividerColor,
+              color: const Color(0xFFFFA600),
+              minHeight: 4,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ] else
+            Text(appTranslate(lang, 'home.win_no_score'), style: AppTextStyles.bodySmall.copyWith(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5), fontSize: 10)),
         ],
       ),
     );

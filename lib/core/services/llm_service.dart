@@ -2,15 +2,13 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
-/// LLM client used by the mobile app so the Career Simulation AI mentor
-/// produces real, dynamic replies even when the standalone backend is
-/// unreachable. Persona prompts mirror the standalone backend
-/// (see Wirakarsa-BE-Web-Standalone/src/services/simulation.service.ts).
+/// LLM client for every AI feature in the app (screening, reviews, career
+/// simulation). The app uses Groq.
 ///
 /// The provider is chosen at build time from env.json
 /// (`flutter run --dart-define-from-file=env.json`):
 ///
-///   LLM_PROVIDER  gemini (default) | groq | openrouter | ollama | claude
+///   LLM_PROVIDER  groq (default) | gemini | openrouter | ollama | claude
 ///   LLM_API_KEY   the provider's API key (not needed for ollama)
 ///   LLM_MODEL     optional: overrides the provider's default model
 ///   LLM_BASE_URL  optional: overrides the provider's default endpoint
@@ -27,7 +25,7 @@ class LlmService {
   static final LlmService instance = LlmService._();
 
   static const String _provider =
-      String.fromEnvironment('LLM_PROVIDER', defaultValue: 'gemini');
+      String.fromEnvironment('LLM_PROVIDER', defaultValue: 'groq');
   static const String _apiKey = String.fromEnvironment('LLM_API_KEY');
   static const String _modelOverride = String.fromEnvironment('LLM_MODEL');
   static const String _baseUrlOverride = String.fromEnvironment('LLM_BASE_URL');
@@ -375,10 +373,21 @@ Guidelines:
 - Keep each response under 5 sentences total, and ask only ONE question per turn.
 - Maintain a professional yet friendly tone throughout, and reference the conversation context so replies never repeat verbatim.''';
 
+  /// Team-lead persona for the workplace-task scenarios (career chat).
+  static String workplaceSystemPrompt() => '''
+You are Maya, a senior engineer and team lead. You gave the candidate a realistic workplace task in your first message, and you are now discussing their approach, as you would with a new team member. Stay in character at all times.
+Your role: React to the candidate's last message like a thoughtful lead: point out what is good, challenge weak or vague points, and ask ONE follow-up question that goes deeper (trade-offs, edge cases, how they would verify the fix, how they would communicate it).
+Guidelines:
+- If the candidate is rude or uses profanity, respond firmly and professionally that such conduct is unacceptable; give them one chance to continue respectfully.
+- Do NOT solve the task for them; guide with questions. If they are stuck, give a small hint.
+- Do NOT answer questions unrelated to the task; steer back to it.
+- Always respond in the SAME language the candidate writes in (Indonesian or English).
+- Keep each response under 5 sentences.''';
+
   /// Salary-negotiator persona system prompt (salary chat).
   static String salarySystemPrompt() => '''
 You are a professional HR Hiring Negotiator named Maya conducting a salary-negotiation roleplay. Stay in character at all times.
-Context: An initial offer of about Rp 8.000.000/month was made for a junior role; the market rate is roughly Rp 9.500.000 to Rp 12.000.000.
+Context: The role and the company's initial offer are stated in your first message. You have a limited budget: you can go up to about 15% above the initial offer for a candidate who justifies it well, and you can trade benefits (training budget, review after probation, flexible work) instead of salary.
 Your role: Respond to the candidate's last message as a realistic negotiator — acknowledge their point, push back or concede where reasonable, and move the negotiation forward.
 Guidelines:
 - If the candidate is rude or uses profanity, respond firmly and professionally that such conduct is unacceptable and harms their candidacy; give them one chance to continue respectfully.

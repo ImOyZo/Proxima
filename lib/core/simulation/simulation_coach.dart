@@ -73,10 +73,8 @@ class SimulationCoach {
 
   /// Opening line when the screen doesn't provide a scenario.
   static String defaultOpening(String type, {required String company, required String role}) => isSalary(type)
-      ? "Let's practice salary negotiation! You have received a formal offer of "
-          'Rp 8,000,000/month for a Junior $role role. The market average for '
-          'this role is Rp 9,500,000 to 12,000,000. How would you like to respond '
-          'to this offer?'
+      ? "Let's practice salary negotiation for the $role role at $company. "
+          'Tell me the offer you received and the figure you would like to reach.'
       : "Welcome to your interview simulation at $company for the $role "
           "position. I'm Maya from the HR team, and I'll be your interviewer "
           "today. Let's begin! Can you please tell me about yourself and why "
@@ -93,8 +91,8 @@ class SimulationCoach {
     'What questions do you have for me about the team or the role?',
   ];
   static const List<String> _salaryFollowUps = [
-    'I appreciate your response, and we understand market rates. However, our initial budget is tight. Could we meet in the middle at Rp 9,000,000/month?',
-    "That's a fair point regarding value. If we confirm Rp 9,000,000/month, could we revisit your health or training benefits next quarter?",
+    'I appreciate your response. Our budget for this role is tight, though. Would you consider meeting somewhere in the middle?',
+    "That's a fair point regarding value. If we move a little on the base salary, would you be open to revisiting benefits after your probation?",
     'Help me understand the number you have in mind. What market data or value are you basing it on?',
     'We could consider a performance review at six months. How would that change your view on the current figure?',
     'Beyond base salary, are there other forms of compensation (signing bonus, remote flexibility, equity) that matter to you?',
@@ -108,7 +106,11 @@ class SimulationCoach {
   }
 
   static String replySystemPrompt(String type, {required bool englishOnly}) {
-    final base = isSalary(type) ? LlmService.salarySystemPrompt() : LlmService.interviewerSystemPrompt();
+    final base = switch (type) {
+      'salary' => LlmService.salarySystemPrompt(),
+      'career' => LlmService.workplaceSystemPrompt(),
+      _ => LlmService.interviewerSystemPrompt(),
+    };
     return englishOnly
         ? '$base\n- Conduct the entire conversation strictly in English, even if the candidate writes in another language.'
         : base;
@@ -184,7 +186,7 @@ class SimulationCoach {
         ? "'### Negotiation Review', '### Strengths', '### Improvements'"
         : "'### Review', '### Strengths', '### Weaknesses & Improvements'";
     return '''
-Evaluate this ${salary ? 'salary negotiation for a Junior' : 'job interview for the'} $role position at $company.
+Evaluate this ${salary ? 'salary negotiation for the' : (type == 'career' ? 'workplace task discussion for the' : 'job interview for the')} $role position at $company.
 Judge only the CANDIDATE's messages. If the candidate was rude or used offensive language, professionalism is 0.
 
 Rubric (score each part, integers):

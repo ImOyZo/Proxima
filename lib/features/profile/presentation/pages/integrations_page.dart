@@ -160,33 +160,6 @@ class _IntegrationsPageState extends ConsumerState<IntegrationsPage> {
           loading: githubLoading,
           onTap: () => setState(() => _showGithubDetail = true),
         ),
-        const SizedBox(height: 12),
-        _buildServiceCard(
-          name: 'Google Drive',
-          svgAsset: 'assets/icons/google_drive.svg',
-          subtitle: 'Cloud storage & file sharing',
-          isConnected: false,
-          comingSoon: true,
-          onTap: () => _showSnack('Google Drive integration is coming soon'),
-        ),
-        const SizedBox(height: 12),
-        _buildServiceCard(
-          name: 'LinkedIn',
-          svgAsset: 'assets/icons/linkedin.svg',
-          subtitle: 'Professional network & profile',
-          isConnected: false,
-          comingSoon: true,
-          onTap: () => _showSnack('LinkedIn integration is coming soon'),
-        ),
-        const SizedBox(height: 12),
-        _buildServiceCard(
-          name: 'Notion',
-          svgAsset: 'assets/icons/notion.svg',
-          subtitle: 'Notes & knowledge base',
-          isConnected: false,
-          comingSoon: true,
-          onTap: () => _showSnack('Notion integration is coming soon'),
-        ),
       ],
     );
   }
@@ -198,7 +171,6 @@ class _IntegrationsPageState extends ConsumerState<IntegrationsPage> {
     required bool isConnected,
     required VoidCallback onTap,
     bool loading = false,
-    bool comingSoon = false,
   }) {
     return GestureDetector(
       onTap: onTap,
@@ -239,7 +211,6 @@ class _IntegrationsPageState extends ConsumerState<IntegrationsPage> {
             _buildStatusLabel(
               isConnected: isConnected,
               loading: loading,
-              comingSoon: comingSoon,
             ),
           ],
         ),
@@ -250,23 +221,12 @@ class _IntegrationsPageState extends ConsumerState<IntegrationsPage> {
   Widget _buildStatusLabel({
     required bool isConnected,
     bool loading = false,
-    bool comingSoon = false,
   }) {
     if (loading) {
       return const SizedBox(
         width: 16,
         height: 16,
         child: CircularProgressIndicator(strokeWidth: 2),
-      );
-    }
-    if (comingSoon) {
-      return Text(
-        'Coming soon',
-        style: TextStyle(
-          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4),
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-        ),
       );
     }
     return Text(

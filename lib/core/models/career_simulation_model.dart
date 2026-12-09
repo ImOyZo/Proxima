@@ -12,6 +12,12 @@ class CareerSimulationSession {
   final DateTime createdAt;
   final DateTime updatedAt;
 
+  /// The evaluation score (0-100) once the session has ended, else null.
+  final int? score;
+
+  /// Whether the session is an English-only interview.
+  final bool englishOnly;
+
   CareerSimulationSession({
     required this.id,
     required this.userId,
@@ -22,6 +28,8 @@ class CareerSimulationSession {
     required this.status,
     required this.createdAt,
     required this.updatedAt,
+    this.score,
+    this.englishOnly = false,
   });
 
   CareerSimulationSession copyWith({
@@ -34,6 +42,8 @@ class CareerSimulationSession {
     String? status,
     DateTime? createdAt,
     DateTime? updatedAt,
+    int? score,
+    bool? englishOnly,
   }) {
     return CareerSimulationSession(
       id: id ?? this.id,
@@ -45,6 +55,8 @@ class CareerSimulationSession {
       status: status ?? this.status,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      score: score ?? this.score,
+      englishOnly: englishOnly ?? this.englishOnly,
     );
   }
 
@@ -58,6 +70,8 @@ class CareerSimulationSession {
       'status': status,
       'createdAt': createdAt.toIso8601String(),
       'updatedAt': updatedAt.toIso8601String(),
+      'score': score,
+      'englishOnly': englishOnly,
     };
   }
 
@@ -72,6 +86,8 @@ class CareerSimulationSession {
       status: map['status'] ?? 'active',
       createdAt: map['createdAt'] != null ? DateTime.parse(map['createdAt']) : null ?? DateTime.now(),
       updatedAt: map['updatedAt'] != null ? DateTime.parse(map['updatedAt']) : null ?? DateTime.now(),
+      score: (map['score'] as num?)?.toInt(),
+      englishOnly: map['englishOnly'] == true,
     );
   }
 

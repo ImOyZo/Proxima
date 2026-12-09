@@ -1,9 +1,6 @@
-/// Result of the backend Jobdesk Analyzer (`POST /api/jobdesk/analyze`).
-///
-/// Mirrors the web `JobdeskAnalysisResult` shape (lib/api.ts) so the mobile app
-/// stays consistent with the website and shares the same backend/LLM pipeline.
-/// This is separate from the HF skill-predictor ([JobAnalysisResponse]) which
-/// remains available as a mobile-only extra.
+/// Result of the Jobdesk Analyzer (core/career/jobdesk_analyzer.dart): a
+/// pasted job description matched against the user's measured skills by the
+/// LLM. Separate from the on-device skill predictor ([JobAnalysisResponse]).
 class JobdeskAnalysisResult {
   final double matchScore;
   final List<String> matchingSkills;

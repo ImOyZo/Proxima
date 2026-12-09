@@ -1,9 +1,50 @@
 import 'package:flutter/material.dart';
-import '../../../../core/constants/app_info.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_text_styles.dart';
 
 class HelpSupportPage extends StatelessWidget {
   const HelpSupportPage({super.key});
+
+  /// Answers describe how the app actually works; keep them in step with it.
+  static const List<(String, String)> _faq = [
+    (
+      'How is my readiness score calculated?',
+      'It is the average of your latest score in each skill category of the '
+          'initial test. Retake the test from the Readiness Center at any time '
+          'to update it.',
+    ),
+    (
+      'What does the AI see when I upload a file?',
+      'Files are read on your device. Contact details, API keys, passwords '
+          'and other secrets are masked before the text is sent to the AI '
+          'service (Groq). The file itself is never uploaded or stored: only '
+          'its name and the review result are saved to your account.',
+    ),
+    (
+      'Who can see my data?',
+      'Your profile, test results, project reviews and simulation chats are '
+          'stored under your own account. The database rules let only your '
+          'signed-in account read or change them.',
+    ),
+    (
+      'How does Code Review work?',
+      'Open Development Hub, switch to the Code Review tab, choose a source '
+          'file and tap Review My Code. The AI lists critical issues, warnings, '
+          'insights and good practices with line numbers and suggested fixes. '
+          'Nothing from a code review is stored.',
+    ),
+    (
+      'Why did an AI feature fail?',
+      'AI features share a daily request limit. If a review or simulation '
+          'reply fails, wait a moment and try again. The app never shows a '
+          'made-up result in its place.',
+    ),
+    (
+      'I forgot my password. What do I do?',
+      'On the sign-in screen tap Forgot Password to get a reset link by email. '
+          'When signed in, you can change it in Profile > Password & Security.',
+    ),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -44,49 +85,48 @@ class HelpSupportPage extends StatelessWidget {
                 vertical: 8.0,
               ),
               children: [
-                _ExpandableSupportTile(
-                  title: 'FAQ',
-                  subtitle: 'Frequently asked questions',
-                  content:
-                      'Find answers to common questions about Proxima, '
-                      'including account setup, skill assessments, career '
-                      'simulations, and how to get the most out of the platform.',
+                Padding(
+                  padding: const EdgeInsets.only(top: 8, bottom: 4),
+                  child: Text(
+                    'Frequently Asked Questions',
+                    style: AppTextStyles.bodyLarge.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                  ),
                 ),
-                Divider(height: 1, color: Theme.of(context).dividerColor),
-                _ExpandableSupportTile(
-                  title: 'Contact Support',
-                  subtitle: 'Get help from our team',
-                  content:
-                      'Need help? Reach out to our support team at '
-                      '${AppInfo.supportEmail} or use the in-app chat. '
-                      'We typically respond within 24 hours on business days.',
-                ),
-                Divider(height: 1, color: Theme.of(context).dividerColor),
-                _ExpandableSupportTile(
-                  title: 'Report a Bug',
-                  subtitle: 'Let us know about issues',
-                  content:
-                      'Found something that doesn\'t work right? Please describe '
-                      'the issue, steps to reproduce it, and your device info. '
-                      'Send reports to ${AppInfo.supportEmail}.',
-                ),
-                Divider(height: 1, color: Theme.of(context).dividerColor),
-                _ExpandableSupportTile(
-                  title: 'Feature Request',
-                  subtitle: 'Suggest new features',
-                  content:
-                      'We love hearing your ideas! Share your feature suggestions '
-                      'to help us improve Proxima. Submit requests to '
-                      '${AppInfo.supportEmail}.',
-                ),
-                Divider(height: 1, color: Theme.of(context).dividerColor),
-                _ExpandableSupportTile(
-                  title: 'Terms of Service',
-                  subtitle: 'Review our terms',
-                  content:
-                      'By using Proxima, you agree to our Terms of Service. '
-                      'These terms cover your rights, responsibilities, and '
-                      'the rules for using our platform and services.',
+                for (final (question, answer) in _faq) ...[
+                  _ExpandableSupportTile(title: question, content: answer),
+                  Divider(height: 1, color: Theme.of(context).dividerColor),
+                ],
+                const SizedBox(height: 16),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(
+                    Icons.description_outlined,
+                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                  ),
+                  title: Text(
+                    'Terms & Conditions',
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurface,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subtitle: Text(
+                    'How Proxima handles your account and data',
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                      fontSize: 12,
+                    ),
+                  ),
+                  trailing: Icon(
+                    Icons.arrow_forward_ios,
+                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4),
+                    size: 16,
+                  ),
+                  onTap: () => context.push('/terms'),
                 ),
               ],
             ),
@@ -99,12 +139,10 @@ class HelpSupportPage extends StatelessWidget {
 
 class _ExpandableSupportTile extends StatefulWidget {
   final String title;
-  final String subtitle;
   final String content;
 
   const _ExpandableSupportTile({
     required this.title,
-    required this.subtitle,
     required this.content,
   });
 
@@ -167,28 +205,16 @@ class _ExpandableSupportTileState extends State<_ExpandableSupportTile>
             Row(
               children: [
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        widget.title,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        widget.subtitle,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
+                  child: Text(
+                    widget.title,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurface,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
+                const SizedBox(width: 12),
                 RotationTransition(
                   turns: _rotationAnimation,
                   child: Icon(

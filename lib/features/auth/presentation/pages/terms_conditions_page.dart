@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../../../core/constants/app_info.dart';
 import '../../../../core/theme/app_text_styles.dart';
 
-/// Terms & Conditions screen.
-///
-/// Placeholder/general terms content for now — replace with the final legal
-/// copy once it is available.
+/// Terms & Conditions screen. The privacy section describes how the app
+/// actually handles data; keep it in step with the code.
 class TermsConditionsPage extends StatelessWidget {
   const TermsConditionsPage({super.key});
 
@@ -39,14 +36,19 @@ class TermsConditionsPage extends StatelessWidget {
       title: '4. User Content',
       body:
           'Documents, code, and other materials you upload remain yours. By '
-          'uploading them, you grant Proxima permission to process and analyze '
-          'this content solely to provide and improve the service.',
+          'uploading them, you allow Proxima to process them only to give you '
+          'the requested review or analysis.',
     ),
     _TermsSection(
       title: '5. Privacy',
       body:
-          'We handle your personal data in accordance with our Privacy Policy. '
-          'We do not sell your personal information to third parties.',
+          'Your account and results are stored in Firebase under your own '
+          'account, and only your signed-in account can read or change them. '
+          'Uploaded files are read on your device and are never stored: only '
+          'the file name and the result are saved. For AI features, the text '
+          'is sent to the AI service (Groq) after contact details and secrets '
+          'such as passwords and API keys are masked. We do not sell your '
+          'personal information.',
     ),
     _TermsSection(
       title: '6. Limitation of Liability',
@@ -61,12 +63,6 @@ class TermsConditionsPage extends StatelessWidget {
           'We may update these terms from time to time. Continued use of the '
           'application after changes take effect constitutes acceptance of the '
           'revised terms.',
-    ),
-    _TermsSection(
-      title: '8. Contact',
-      body:
-          'For questions about these Terms & Conditions, contact us at '
-          '${AppInfo.supportEmail}.',
     ),
   ];
 

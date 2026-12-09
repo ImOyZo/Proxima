@@ -6,7 +6,10 @@ class ProjectCard extends StatelessWidget {
   final String description;
   final String gap;
   final List<String> tags;
-  final double progress;
+
+  /// The AI review score as 0-1, or null before a review.
+  final double? progress;
+  final String buttonLabel;
   final VoidCallback? onTapStartProject;
 
   const ProjectCard({
@@ -16,6 +19,7 @@ class ProjectCard extends StatelessWidget {
     required this.gap,
     required this.tags,
     required this.progress,
+    this.buttonLabel = 'Start Project',
     this.onTapStartProject,
   });
 
@@ -75,7 +79,8 @@ class ProjectCard extends StatelessWidget {
                   style: TextStyle(color: descColor, fontSize: 12),
                 ),
                 const SizedBox(height: 12),
-                Row(
+                Wrap(
+                  runSpacing: 6,
                   children: tags
                       .map((tag) => Container(
                             margin: const EdgeInsets.only(right: 8),
@@ -89,22 +94,24 @@ class ProjectCard extends StatelessWidget {
                           ))
                       .toList(),
                 ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: LinearProgressIndicator(
-                        value: progress,
-                        backgroundColor: Theme.of(context).dividerColor,
-                        color: Colors.orange,
-                        minHeight: 6,
-                        borderRadius: BorderRadius.circular(10),
+                if (progress != null) ...[
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: LinearProgressIndicator(
+                          value: progress,
+                          backgroundColor: Theme.of(context).dividerColor,
+                          color: Colors.orange,
+                          minHeight: 6,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Text('${(progress * 100).toInt()}%', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
-                  ],
-                ),
+                      const SizedBox(width: 12),
+                      Text('${(progress! * 100).round()}%', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
+                    ],
+                  ),
+                ],
                 const SizedBox(height: 16),
                 SizedBox(
                   width: double.infinity,
@@ -119,8 +126,8 @@ class ProjectCard extends StatelessWidget {
                       elevation: 0,
                       padding: EdgeInsets.zero,
                     ),
-                    child: const Text("Start Project",
-                        style: TextStyle(fontWeight: FontWeight.w600)),
+                    child: Text(buttonLabel,
+                        style: const TextStyle(fontWeight: FontWeight.w600)),
                   ),
                 )
               ],

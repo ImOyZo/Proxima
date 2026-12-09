@@ -288,7 +288,7 @@ class _ProjectWorkspacePageState
             children: [
               // ── AI Review Results (if reviewed) ──────────────────────────
               if (hasReview) ...[
-                _buildAiReviewSection(project!),
+                _buildAiReviewSection(project),
                 const SizedBox(height: 30),
                 Divider(color: Theme.of(context).dividerColor),
                 const SizedBox(height: 20),

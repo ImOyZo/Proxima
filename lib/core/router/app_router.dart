@@ -9,12 +9,6 @@ import '../../features/assessment/presentation/pages/assessment_page.dart';
 import '../../features/assessment/presentation/pages/connect_github_page.dart';
 import '../../features/readiness/presentation/pages/cv_screening_page.dart';
 import '../../features/readiness/presentation/pages/initial_test_page.dart';
-import '../../features/readiness/presentation/pages/data_analysis_test_page.dart';
-import '../../features/readiness/presentation/pages/data_analysis_review_page.dart';
-import '../../features/readiness/presentation/pages/ux_design_test_page.dart';
-import '../../features/readiness/presentation/pages/ux_design_review_page.dart';
-import '../../features/readiness/presentation/pages/testing_test_page.dart';
-import '../../features/readiness/presentation/pages/testing_review_page.dart';
 import '../../features/readiness/presentation/pages/review_test_page.dart';
 import '../../features/readiness/presentation/pages/cv_screening_result_page.dart';
 import '../../features/readiness/presentation/pages/transcript_screening_result_page.dart';
@@ -24,7 +18,6 @@ import '../../features/devhub/presentation/pages/project_workspace_page.dart';
 import '../../features/main/main_shell.dart';
 import '../../features/profile/presentation/pages/personal_information_page.dart';
 import '../../features/profile/presentation/pages/password_security_page.dart';
-import '../../features/profile/presentation/pages/notifications_page.dart';
 import '../../features/profile/presentation/pages/language_appearance_page.dart';
 import '../../features/profile/presentation/pages/integrations_page.dart';
 import '../../features/profile/presentation/pages/help_support_page.dart';
@@ -113,48 +106,6 @@ class AppRouter {
         },
       ),
       GoRoute(
-        path: '/readiness-center/data-analysis-test',
-        builder: (context, state) => const MainShell(
-          currentIndex: 1,
-          child: DataAnalysisTestPage(),
-        ),
-      ),
-      GoRoute(
-        path: '/readiness-center/data-analysis-review',
-        builder: (context, state) => const MainShell(
-          currentIndex: 1,
-          child: DataAnalysisReviewPage(),
-        ),
-      ),
-      GoRoute(
-        path: '/readiness-center/ux-design-test',
-        builder: (context, state) => const MainShell(
-          currentIndex: 1,
-          child: UXDesignTestPage(),
-        ),
-      ),
-      GoRoute(
-        path: '/readiness-center/ux-design-review',
-        builder: (context, state) => const MainShell(
-          currentIndex: 1,
-          child: UXDesignReviewPage(),
-        ),
-      ),
-      GoRoute(
-        path: '/readiness-center/testing-test',
-        builder: (context, state) => const MainShell(
-          currentIndex: 1,
-          child: TestingTestPage(),
-        ),
-      ),
-      GoRoute(
-        path: '/readiness-center/testing-review',
-        builder: (context, state) => const MainShell(
-          currentIndex: 1,
-          child: TestingReviewPage(),
-        ),
-      ),
-      GoRoute(
         path: '/cv-screening',
         builder: (context, state) => const MainShell(
           currentIndex: 1,
@@ -226,10 +177,6 @@ class AppRouter {
       GoRoute(
         path: '/password-security',
         builder: (context, state) => const PasswordSecurityPage(),
-      ),
-      GoRoute(
-        path: '/notifications',
-        builder: (context, state) => const NotificationsPage(),
       ),
       GoRoute(
         path: '/language-appearance',

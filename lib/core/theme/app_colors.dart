@@ -30,9 +30,4 @@ class AppColors {
   static const Color darkTextSecondary = Color(0xFF94A3B8);
   static const Color darkInputBackground = Color(0xFF1E293B);
   static const Color darkBorder = Color(0xFF334155);
-
-  // Social Login Colors
-  static const Color facebook = Color(0xFF1877F2);
-  static const Color google = Color(0xFFDB4437);
-  static const Color apple = Color(0xFF000000);
 }

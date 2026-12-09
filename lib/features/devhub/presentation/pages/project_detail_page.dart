@@ -140,7 +140,6 @@ class _ProjectDetailPageState extends ConsumerState<ProjectDetailPage> {
     final project = _project!;
     final status = project.submissionStatus;
     final hasSubmission = status == 'submitted' || status == 'reviewed';
-    final hasReview = status == 'reviewed';
 
     // Badge color for skill gap level (score indicates readiness, not gap)
     Color badgeColor = Colors.yellow.shade700;

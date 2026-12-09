@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/providers/user_provider.dart';
 import '../../../../core/providers/language_provider.dart';
 import '../../../../core/models/mini_project_model.dart';
+import '../widgets/code_review_tab.dart';
 import '../widgets/project_card.dart';
 import '../widgets/radar_chart.dart';
 
@@ -15,6 +16,9 @@ class DevhubPage extends ConsumerStatefulWidget {
 }
 
 class _DevhubPageState extends ConsumerState<DevhubPage> {
+  /// 0 = Mini Project, 1 = Code Review.
+  int _tab = 0;
+
   @override
   Widget build(BuildContext context) {
     final lang = ref.watch(languageProvider);
@@ -57,9 +61,68 @@ class _DevhubPageState extends ConsumerState<DevhubPage> {
         behavior: const ScrollBehavior().copyWith(overscroll: false),
         child: SingleChildScrollView(
           physics: const ClampingScrollPhysics(),
-          padding: const EdgeInsets.only(left: 20, right: 20, top: 20, bottom: 100),
-          child: _buildMainContent(lang),
+          padding: const EdgeInsets.only(left: 20, right: 20, top: 16, bottom: 100),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildTabs(lang),
+              const SizedBox(height: 20),
+              if (_tab == 0) _buildMainContent(lang) else const CodeReviewTab(),
+            ],
+          ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildTabs(AppLanguage lang) {
+    final theme = Theme.of(context);
+    Widget tab(int index, IconData icon, String label) {
+      final selected = _tab == index;
+      return Expanded(
+        child: GestureDetector(
+          onTap: () => setState(() => _tab = index),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            decoration: BoxDecoration(
+              color: selected ? theme.cardColor : Colors.transparent,
+              borderRadius: BorderRadius.circular(10),
+              boxShadow: selected
+                  ? [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 6, offset: const Offset(0, 2))]
+                  : null,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 16, color: selected ? Colors.blue : theme.colorScheme.onSurface.withValues(alpha: 0.5)),
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: selected ? FontWeight.bold : FontWeight.w500,
+                    color: selected ? Colors.blue : theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          tab(0, Icons.folder_open_rounded, appTranslate(lang, 'devhub.tab_projects')),
+          tab(1, Icons.rate_review_outlined, appTranslate(lang, 'devhub.tab_code_review')),
+        ],
       ),
     );
   }
@@ -117,23 +180,19 @@ class _DevhubPageState extends ConsumerState<DevhubPage> {
   }
 
   Widget _buildProjectCard(MiniProject project, AppLanguage lang) {
-    // Calculate skill gap percentage to display (use overallScore or default)
-    final gapPercent = project.overallScore != null
-        ? '${(100 - project.overallScore!).round()}%'
-        : '—';
-    final gapLabel = project.overallScore != null
-        ? '${appTranslate(lang, 'readiness.skill_gap')}: $gapPercent'
-        : appTranslate(lang, 'devhub.not_submitted');
-
-    // Progress based on submission status
-    double progress = 0.0;
-    if (project.submissionStatus == 'reviewed' && project.overallScore != null) {
-      progress = project.overallScore! / 100;
-    } else if (project.submissionStatus == 'submitted') {
-      progress = 0.6;
-    } else if (project.submissionStatus == 'in_progress') {
-      progress = 0.2;
-    }
+    // Status and the AI review score; no made-up progress percentages.
+    final score = project.submissionStatus == 'reviewed' ? project.overallScore : null;
+    final statusLabel = switch (project.submissionStatus) {
+      'reviewed' when score != null => '${appTranslate(lang, 'devhub.score_label')}: ${score.round()}/100',
+      'submitted' || 'reviewed' => appTranslate(lang, 'devhub.status_submitted'),
+      'in_progress' => appTranslate(lang, 'devhub.status_in_progress'),
+      _ => appTranslate(lang, 'devhub.not_submitted'),
+    };
+    final buttonLabel = appTranslate(lang, switch (project.submissionStatus) {
+      'reviewed' || 'submitted' => 'devhub.btn_view',
+      'in_progress' => 'devhub.btn_continue',
+      _ => 'devhub.btn_start',
+    });
 
     final tags = [
       project.level,
@@ -146,9 +205,10 @@ class _DevhubPageState extends ConsumerState<DevhubPage> {
       child: ProjectCard(
         title: project.title,
         description: project.description,
-        gap: gapLabel,
+        gap: statusLabel,
         tags: tags,
-        progress: progress,
+        progress: score == null ? null : score / 100,
+        buttonLabel: buttonLabel,
         onTapStartProject: () {
           context.push('/devhub/project/${project.id}', extra: project);
         },

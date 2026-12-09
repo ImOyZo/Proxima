@@ -6,9 +6,8 @@ import '../../../../core/providers/user_provider.dart';
 import '../../data/models/jobdesk_analysis_result.dart';
 import '../../../../core/providers/language_provider.dart';
 
-/// Jobdesk Analyzer — mirrors the web `JobdeskAnalyzer` component.
-/// Paste a job description, get a profile-match analysis from the backend
-/// (`POST /api/jobdesk/analyze`). Separate from the HF skill-predictor flow.
+/// Jobdesk Analyzer: paste a job description and get a match analysis against
+/// the user's target role and measured skills (ApiService.analyzeJobDescription).
 class JobdeskAnalyzerPage extends ConsumerStatefulWidget {
   const JobdeskAnalyzerPage({super.key});
 

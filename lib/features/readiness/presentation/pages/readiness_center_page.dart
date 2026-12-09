@@ -112,16 +112,6 @@ class _ReadinessCenterPageState extends ConsumerState<ReadinessCenterPage> {
     }
   }
 
-  // Default fallback skills if user profile lacks skills data
-  final Map<String, double> _defaultSkills = {
-    "Testing (Jest)": 0.3,
-    "Web Performance": 0.15,
-    "Accessibility": 0.5,
-    "State Management": 0.85,
-    "React.js": 0.80,
-    "CSS/Tailwind": 0.83,
-  };
-
   @override
   void initState() {
     super.initState();
@@ -199,10 +189,8 @@ class _ReadinessCenterPageState extends ConsumerState<ReadinessCenterPage> {
     }
   }
 
-  // Helper to extract the user's skills. Primary source is the backend
-  // assessment analytics (same data the website uses), so the mobile Skill Map /
-  // Skill Gap / Overview always match the web. Falls back to the user profile
-  // skills, then to static defaults.
+  // The user's measured skills (0-1) per assessment area, from their
+  // assessments. Empty until the first assessment: nothing is made up.
   Map<String, double> _getSkills() {
     final analytics = ref.watch(assessmentAnalyticsProvider).value;
     if (analytics != null && analytics['has_assessment'] == true) {
@@ -218,11 +206,37 @@ class _ReadinessCenterPageState extends ConsumerState<ReadinessCenterPage> {
         return map;
       }
     }
-    final userProfile = ref.watch(userProfileProvider).value;
-    if (userProfile != null && userProfile.skills.isNotEmpty) {
-      return userProfile.skills;
-    }
-    return _defaultSkills;
+    return const {};
+  }
+
+  /// Shown on the Skill Map and Skill Gap tabs before the first assessment.
+  Widget _buildNoAssessmentCard(AppLanguage lang) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Theme.of(context).dividerColor),
+      ),
+      child: Column(
+        children: [
+          Icon(Icons.radar, size: 48, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.3)),
+          const SizedBox(height: 12),
+          Text(
+            appTranslate(lang, 'devhub.skill_map_empty'),
+            textAlign: TextAlign.center,
+            style: AppTextStyles.bodySmall.copyWith(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: () => setState(() => _selectedTabIndex = 1),
+            icon: const Icon(Icons.play_arrow_rounded),
+            label: Text(appTranslate(lang, 'home.take_initial')),
+          ),
+        ],
+      ),
+    );
   }
 
   // --- TAB 0: OVERVIEW ---
@@ -704,6 +718,7 @@ class _ReadinessCenterPageState extends ConsumerState<ReadinessCenterPage> {
   // --- TAB 2: SKILL MAP ---
   Widget _buildSkillMapTab(AppLanguage lang) {
     final skills = _getSkills();
+    if (skills.length < 3) return _buildNoAssessmentCard(lang);
     final sortedKeys = skills.keys.toList();
     final sortedValues = sortedKeys.map((k) => skills[k] ?? 0.0).toList();
 
@@ -809,6 +824,7 @@ class _ReadinessCenterPageState extends ConsumerState<ReadinessCenterPage> {
   // --- TAB 3: SKILL GAP ---
   Widget _buildSkillGapTab(AppLanguage lang) {
     final skills = _getSkills();
+    if (skills.isEmpty) return _buildNoAssessmentCard(lang);
     
     final needsToLearn = <String, double>{};
     final needsImprovement = <String, double>{};
@@ -929,15 +945,20 @@ class _ReadinessCenterPageState extends ConsumerState<ReadinessCenterPage> {
     );
   }
 
-  // Build the market-demand rows from the backend (top in-demand skills for the
-  // user's role), so the mobile list matches the website.
+  // Top skills for the user's target role, from the on-device skill model
+  // (ApiService.getMarketDemand).
   List<Widget> _buildMarketDemandRows() {
-    final demand = ref.watch(marketDemandProvider).value ?? [];
+    final demandAsync = ref.watch(marketDemandProvider);
+    final demand = demandAsync.value ?? [];
     if (demand.isEmpty) {
       return [
-        _buildMarketDemandRow("React.js", 0.94, "94%"),
-        const SizedBox(height: 16),
-        _buildMarketDemandRow("TypeScript", 0.82, "82%"),
+        if (demandAsync.isLoading)
+          const Center(child: CircularProgressIndicator())
+        else
+          Text(
+            appTranslate(ref.read(languageProvider), 'readiness.market_unavailable'),
+            style: AppTextStyles.bodySmall.copyWith(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
+          ),
       ];
     }
     final rows = <Widget>[];

@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -8,31 +8,30 @@ import '../../../../core/providers/user_provider.dart';
 import '../../../../core/providers/language_provider.dart';
 import '../../../../core/models/chat_message_model.dart';
 import '../../../../core/services/llm_service.dart';
+import '../../../../core/readiness/question_bank.dart';
+import '../../../../core/readiness/skill_area.dart';
+import '../../../../core/simulation/simulation_coach.dart';
+import '../../../../core/simulation/workplace_scenarios.dart';
 import '../widgets/chat_bubble.dart';
-import '../widgets/voice_chat_bubble.dart';
 import '../widgets/simulation_option_card.dart';
 import '../widgets/company_scenario_card.dart';
-import '../widgets/job_listing_card.dart';
 import '../widgets/quick_reply_chips.dart';
 import '../widgets/chat_input_field.dart';
-import '../widgets/salary_scenario_card.dart';
 import '../widgets/skill_breakdown_bar.dart';
 import '../widgets/recommendation_card.dart';
-import 'voice_mode_page.dart';
 import 'job_analysis_page.dart';
 import '../../data/models/job_analysis_response.dart';
 import '../../data/services/job_analysis_service.dart';
-import '../widgets/webcam_helper.dart';
 
 enum SimulationState {
-  initial, // 3 option cards
-  careerScenarios, // company scenario cards
-  careerChat, // Responsive brief chat
-  salaryScenarios, // company salary level cards
-  salaryChat, // Salary negotiation chat
-  jobdeskAnalyzer, // job listing cards
-  jobdeskAnalyzerChat, // TypeScript interview chat
-  englishInterviewChat, // Gojek SE English interview chat
+  initial, // option cards
+  careerScenarios, // workplace tasks for the user's weakest areas
+  careerChat, // workplace task chat with the team lead
+  salaryScenarios, // offer setup form
+  salaryChat, // salary negotiation chat
+  jobdeskAnalyzer, // role search
+  jobdeskAnalyzerChat, // role analysis and coaching chat
+  englishInterviewChat, // English-only interview chat
 }
 
 class CareerSimulationPage extends ConsumerStatefulWidget {
@@ -44,34 +43,15 @@ class CareerSimulationPage extends ConsumerStatefulWidget {
 
 class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
   final _chatController = TextEditingController();
-  final _englishAnswerController = TextEditingController(); // Dedicated input for English Interview
   final _searchController = TextEditingController();
+  final _salaryRoleController = TextEditingController();
+  final _salaryCompanyController = TextEditingController();
+  final _salaryOfferController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   SimulationState _currentState = SimulationState.initial;
   String _currentSessionId = "";
   bool _warnedAiUnavailable = false;
   bool _isResponding = false;
-  bool _cameraActive = true;
-  bool _micMuted = false;
-  bool _englishInterviewDarkMode = true; // Dark mode by default (HackerRank style)
-  bool _showTranscriptPane = true;
-  Map<String, dynamic>? _englishInterviewReport; // Holds evaluation result for full-page report
-  bool _isPlayingRecording = false;
-  double _recordingProgress = 6.0; // seconds played
-  Timer? _recordingTimer;
-
-  // Salary-negotiation company list — mirrors the website's "Select Company"
-  // list (Wirakarsa-FE-Web-Standalone CompanyList.tsx) so the mobile and web
-  // simulation share the same set of real Indonesian companies and roles.
-  static const List<Map<String, String>> _salaryCompanies = [
-    {'name': 'Gojek', 'role': 'Software Engineer', 'range': 'Rp 12-18M/month'},
-    {'name': 'Tokopedia', 'role': 'Frontend Developer', 'range': 'Rp 10-15M/month'},
-    {'name': 'Bank BCA', 'role': 'IT Analyst', 'range': 'Rp 9-13M/month'},
-    {'name': 'Telkom Indonesia', 'role': 'Backend Developer', 'range': 'Rp 10-14M/month'},
-    {'name': 'Shopee', 'role': 'Full Stack Developer', 'range': 'Rp 12-17M/month'},
-    {'name': 'Bukalapak', 'role': 'Data Engineer', 'range': 'Rp 9-14M/month'},
-    {'name': 'Traveloka', 'role': 'Mobile Developer', 'range': 'Rp 10-15M/month'},
-  ];
 
   // Open-ended interview/negotiation: a 30-minute countdown starts on the
   // candidate's first message; at zero the session auto-ends and is evaluated.
@@ -92,47 +72,67 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
     return '$m:$sec';
   }
 
+  static String _clock(DateTime t) =>
+      '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+
+  /// "Rp 8.000.000"
+  static String _rupiah(int value) {
+    final digits = value.toString();
+    final out = StringBuffer();
+    for (var i = 0; i < digits.length; i++) {
+      if (i > 0 && (digits.length - i) % 3 == 0) out.write('.');
+      out.write(digits[i]);
+    }
+    return 'Rp $out';
+  }
+
+  /// The user's target role from onboarding, or a general default.
+  String get _targetRole {
+    final role = ref.read(userProfileProvider).value?.role.trim() ?? '';
+    if (role.isEmpty || role == 'user' || role == 'Other / Exploring') return 'Software Engineer';
+    if (role == 'Freelance') return 'Freelance Developer';
+    return role;
+  }
+
+  String? get _firstName {
+    final name = ref.read(userProfileProvider).value?.displayName.trim() ?? '';
+    return name.isEmpty ? null : name.split(RegExp(r'\s+')).first;
+  }
+
   final _skillService = JobAnalysisService();
   bool _isAnalyzing = false;
   String? _errorMessage;
   JobAnalysisResponse? _analysisResult;
 
-  final Map<String, double> _userSkills = {
-    'testing (jest)': 0.30,
-    'testing': 0.30,
-    'jest': 0.30,
-    'web performance': 0.55,
-    'performance': 0.55,
-    'accessibility': 0.50,
-    'a11y': 0.50,
-    'state management': 0.85,
-    'redux': 0.85,
-    'react.js': 0.80,
-    'reactjs': 0.80,
-    'react': 0.80,
-    'css/tailwind': 0.83,
-    'css': 0.83,
-    'tailwind': 0.83,
-    'javascript': 0.75,
-    'typescript': 0.40,
-    'html5': 0.90,
-    'html': 0.90,
-  };
+  /// The user's measured score (0-100) and the level their target role
+  /// requires, per assessment area. Loaded before each analysis; empty
+  /// before the first assessment.
+  Map<String, ({double score, int required})> _areaScores = const {};
 
-  bool _doesUserMeetSkill(String skillName) {
-    final normalized = skillName.toLowerCase().trim();
-    final userProfile = ref.read(userProfileProvider).value;
-    final skills = (userProfile != null && userProfile.skills.isNotEmpty) ? userProfile.skills : _userSkills;
-    for (final entry in skills.entries) {
-      final entryKey = entry.key.toLowerCase().trim();
-      if (normalized.contains(entryKey) || entryKey.contains(normalized)) {
-        return entry.value >= 0.70;
-      }
+  Future<void> _loadAreaScores() async {
+    try {
+      final rows = await ref.read(skillGapProvider.future);
+      _areaScores = {
+        for (final raw in rows)
+          if (raw is Map && raw['slug'] is String)
+            raw['slug'] as String: (
+              score: ((raw['current'] as num?) ?? 0).toDouble(),
+              required: ((raw['required'] as num?) ?? defaultRequiredLevel).toInt(),
+            ),
+      };
+    } catch (_) {
+      _areaScores = const {};
     }
-    return false;
   }
 
-  Future<void> _analyzeJob(String jobTitle, {String? company, String? location, String? level}) async {
+  /// A job skill counts as met when the user's measured score in the
+  /// assessment area that covers it reaches the level their role requires.
+  bool _doesUserMeetSkill(String skillName) {
+    final area = _areaScores[SkillArea.areaFor(skillName)];
+    return area != null && area.score >= area.required;
+  }
+
+  Future<void> _analyzeJob(String jobTitle, {String? level}) async {
     setState(() {
       _isAnalyzing = true;
       _errorMessage = null;
@@ -140,26 +140,31 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
     });
 
     try {
+      await _loadAreaScores();
       final result = await _skillService.predictRequiredSkills(jobTitle);
       setState(() {
         _analysisResult = result;
       });
 
       final gaps = result.skills.where((s) => !_doesUserMeetSkill(s.skill)).map((s) => s.skill).toList();
-      String botMsg = 'I am analyzing the $jobTitle role';
-      if (company != null) botMsg += ' at $company';
-      botMsg += '. Based on your profile, we found a **${result.matchedJobSimilarityPct.toStringAsFixed(0)}%** match. ';
-      if (gaps.isNotEmpty) {
-        botMsg += 'Let\'s focus on improving your ${gaps.take(2).join(" and ")} skills. Are you ready for a mock technical interview?';
+      final total = result.skills.length;
+      var botMsg = 'I analyzed the $jobTitle role. ';
+      if (_areaScores.isEmpty) {
+        botMsg += 'Take the initial assessment so I can compare its $total key skills with yours. ';
       } else {
-        botMsg += 'You meet all major requirements! Are you ready for a mock technical interview?';
+        botMsg += 'Based on your assessment results, you meet **${total - gaps.length} of $total** key skills. ';
+      }
+      if (gaps.isNotEmpty) {
+        botMsg += 'Let\'s focus on ${gaps.take(2).join(" and ")}. Are you ready for a mock technical interview?';
+      } else {
+        botMsg += 'You meet all the key skills! Are you ready for a mock technical interview?';
       }
 
       await _startNewSession(
         type: 'jobdesk',
-        companyName: company ?? 'Custom Search',
+        companyName: 'Role analysis',
         role: jobTitle,
-        level: level ?? 'Entry-Mid',
+        level: level ?? 'General',
         initialBotMessage: botMsg,
         targetState: SimulationState.jobdeskAnalyzerChat,
       );
@@ -175,42 +180,24 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
     }
   }
 
-  /// The user's self-assessed proficiency (0–100) for a skill, looked up the
-  /// same fuzzy way as [_doesUserMeetSkill]. Returns 0 when unknown.
-  int _userProficiencyPct(String skillName) {
-    final normalized = skillName.toLowerCase().trim();
-    final userProfile = ref.read(userProfileProvider).value;
-    final skills = (userProfile != null && userProfile.skills.isNotEmpty)
-        ? userProfile.skills
-        : _userSkills;
-    for (final entry in skills.entries) {
-      final entryKey = entry.key.toLowerCase().trim();
-      if (normalized.contains(entryKey) || entryKey.contains(normalized)) {
-        return (entry.value * 100).round();
-      }
-    }
-    return 0;
-  }
+  /// The user's measured score (0-100) in the area that covers [skillName],
+  /// or null when that area hasn't been assessed.
+  int? _userProficiencyPct(String skillName) =>
+      _areaScores[SkillArea.areaFor(skillName)]?.score.round();
 
-  /// Build a full job analysis from REAL sources and open the analysis page:
-  ///   1. our on-device skill model (`predictRequiredSkills`) for the required skills
-  ///      and the candidate's matched/missing breakdown, and
-  ///   2. the Claude LLM (`analyzeJobMeta`) for the job description, salary
-  ///      range and concrete learning recommendations.
-  /// This replaces the previous hardcoded [JobAnalysisData] so both the job
-  /// cards and the custom search produce dynamic, model-driven results.
-  Future<void> _buildAndOpenJobAnalysis({
-    required String jobTitle,
-    String? company,
-    String? location,
-    String? source,
-  }) async {
+  /// Builds a role analysis and opens the analysis page:
+  ///   1. the on-device skill model (`predictRequiredSkills`) gives the
+  ///      role's key skills, compared with the user's assessment results;
+  ///   2. the LLM (`analyzeJobMeta`) adds a short description, an estimated
+  ///      salary range and learning recommendations for the missing skills.
+  Future<void> _buildAndOpenJobAnalysis({required String jobTitle}) async {
     setState(() {
       _isAnalyzing = true;
       _errorMessage = null;
     });
 
     try {
+      await _loadAreaScores();
       // 1. Required skills from the on-device model.
       final prediction = await _skillService.predictRequiredSkills(jobTitle);
       final predicted = prediction.skills;
@@ -224,11 +211,9 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
         final matched = _doesUserMeetSkill(s.skill);
         requiredSkills.add(SkillTag(name: s.skill, isMatched: matched));
 
-        var pct = _userProficiencyPct(s.skill);
-        if (matched && pct == 0) pct = s.confidencePct.round();
         breakdown.add(SkillProficiency(
           name: s.skill,
-          percentage: pct.clamp(0, 100).toInt(),
+          percentage: (_userProficiencyPct(s.skill) ?? 0).clamp(0, 100).toInt(),
           isMatched: matched,
         ));
 
@@ -247,7 +232,6 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
       // 2. LLM enrichment (provider set in env.json).
       final meta = await LlmService.instance.analyzeJobMeta(
         jobTitle: jobTitle,
-        company: company,
         requiredSkills: predicted.map((e) => e.skill).toList(),
         missingSkills: missingNames,
       );
@@ -256,8 +240,7 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
       if (jobDescription.isEmpty) {
         final top = requiredSkills.take(3).map((e) => e.name).join(', ');
         jobDescription =
-            'A $jobTitle role${company != null ? ' at $company' : ''}'
-            '${top.isNotEmpty ? ' focused on $top.' : '.'}';
+            'A $jobTitle role${top.isNotEmpty ? ' focused on $top.' : '.'}';
       }
       final salary = meta?['salary']?.toString().trim();
       final experienceLevel = meta?['experienceLevel']?.toString().trim();
@@ -272,8 +255,8 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
             recommendations.add(LearningRecommendation(
               skillName: name,
               description: r['description']?.toString().trim() ?? '',
-              estimatedTime: r['estimatedTime']?.toString().trim() ?? '2-3 weeks',
-              difficulty: r['difficulty']?.toString().trim() ?? 'Intermediate',
+              estimatedTime: r['estimatedTime']?.toString().trim() ?? '',
+              difficulty: r['difficulty']?.toString().trim() ?? '',
             ));
           }
         }
@@ -283,9 +266,9 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
           recommendations.add(LearningRecommendation(
             skillName: name,
             description:
-                'Strengthen your $name skills to better match this role.',
-            estimatedTime: '2-3 weeks',
-            difficulty: 'Intermediate',
+                'Not met yet by your assessment results. Practise it with a mini project in Development Hub.',
+            estimatedTime: '',
+            difficulty: '',
           ));
         }
       }
@@ -295,14 +278,11 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
 
       final data = JobAnalysisData(
         jobTitle: jobTitle,
-        company: company ?? 'Custom Search',
-        location: location ?? 'Indonesia',
-        source: source ?? 'AI Search',
         matchPercent: matchPercent,
-        salary: (salary == null || salary.isEmpty) ? '8-15 M/month' : salary,
-        postedTime: 'Just now',
+        assessed: _areaScores.isNotEmpty,
+        salary: (salary == null || salary.isEmpty) ? null : salary,
         experienceLevel: (experienceLevel == null || experienceLevel.isEmpty)
-            ? 'Entry-Mid Level'
+            ? null
             : experienceLevel,
         jobDescription: jobDescription,
         requiredSkills: requiredSkills,
@@ -314,8 +294,7 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
         MaterialPageRoute(builder: (_) => JobAnalysisPage(jobData: data)),
       );
       if (result == 'startInterview') {
-        _analyzeJob(jobTitle,
-            company: company, location: location, level: experienceLevel);
+        _analyzeJob(jobTitle, level: experienceLevel);
       }
     } catch (e) {
       if (!mounted) return;
@@ -329,25 +308,21 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
   @override
   void dispose() {
     _countdownTimer?.cancel();
-    _recordingTimer?.cancel();
     _chatController.dispose();
-    _englishAnswerController.dispose();
     _searchController.dispose();
+    _salaryRoleController.dispose();
+    _salaryCompanyController.dispose();
+    _salaryOfferController.dispose();
     _scrollController.dispose();
     super.dispose();
   }
 
   void _goToState(SimulationState state) {
     _countdownTimer?.cancel();
-    _recordingTimer?.cancel();
-    _englishAnswerController.clear();
     setState(() {
       _currentState = state;
       _secondsLeft = null;
       _isEnding = false;
-      _englishInterviewReport = null;
-      _isPlayingRecording = false;
-      _recordingProgress = 6.0;
     });
   }
 
@@ -383,16 +358,7 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
       final report = (res['result'] as Map?)?.cast<String, dynamic>() ??
           res.cast<String, dynamic>();
       if (!mounted) return;
-
-      // English Interview: show full-page report (HackerRank style)
-      if (_currentState == SimulationState.englishInterviewChat) {
-        setState(() {
-          _englishInterviewReport = report;
-          _isEnding = false;
-        });
-      } else {
-        _showResultSheet(report);
-      }
+      _showResultSheet(report);
     } catch (e) {
       // No made-up report: the session stays open so the user can retry.
       debugPrint('End simulation error: $e');
@@ -406,9 +372,7 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
         ),
       );
     } finally {
-      if (mounted && _englishInterviewReport == null) {
-        setState(() => _isEnding = false);
-      }
+      if (mounted) setState(() => _isEnding = false);
     }
   }
 
@@ -571,6 +535,15 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
                   ),
                 ],
               ),
+              if (report['rubric'] is Map) ...[
+                const SizedBox(height: 16),
+                for (final e in (report['rubric'] as Map).entries)
+                  _rubricRow(
+                    e.key.toString(),
+                    (e.value as num?)?.toInt() ?? 0,
+                    (isSalary ? SimulationCoach.salaryRubric : SimulationCoach.interviewRubric)[e.key] ?? 100,
+                  ),
+              ],
               const SizedBox(height: 16),
               const Divider(),
               const SizedBox(height: 4),
@@ -589,6 +562,29 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _rubricRow(String key, int points, int max) {
+    final label = key.isEmpty ? key : '${key[0].toUpperCase()}${key.substring(1)}';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        children: [
+          Expanded(flex: 3, child: Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600))),
+          Expanded(
+            flex: 4,
+            child: LinearProgressIndicator(
+              value: max == 0 ? 0 : (points / max).clamp(0.0, 1.0),
+              minHeight: 6,
+              borderRadius: BorderRadius.circular(3),
+              backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Text('$points/$max', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+        ],
       ),
     );
   }
@@ -736,6 +732,7 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
                       IconData icon = Icons.work_outline;
                       if (s.type == 'salary') icon = Icons.account_balance_wallet_outlined;
                       if (s.type == 'jobdesk') icon = Icons.search_rounded;
+                      if (s.type == 'recruiter') icon = Icons.record_voice_over_outlined;
 
                       return ListTile(
                         leading: Icon(icon, color: AppColors.primaryBlue),
@@ -755,6 +752,8 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
                               _currentState = SimulationState.careerChat;
                             } else if (s.type == 'salary') {
                               _currentState = SimulationState.salaryChat;
+                            } else if (s.type == 'recruiter') {
+                              _currentState = SimulationState.englishInterviewChat;
                             } else {
                               _currentState = SimulationState.jobdeskAnalyzerChat;
                             }
@@ -779,11 +778,10 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
   Widget build(BuildContext context) {
     ref.watch(userProfileProvider);
     final lang = ref.watch(languageProvider);
-
-    // English Interview: render as a dedicated full-screen page (HackerRank style)
-    if (_currentState == SimulationState.englishInterviewChat) {
-      return _buildEnglishInterviewScreen(context, lang);
-    }
+    final gapSkill = _analysisResult?.skills
+        .map((s) => s.skill)
+        .where((skill) => !_doesUserMeetSkill(skill))
+        .firstOrNull;
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -814,6 +812,8 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
                 _goToState(SimulationState.jobdeskAnalyzer);
                 break;
               case SimulationState.englishInterviewChat:
+                _goToState(SimulationState.initial);
+                break;
               case SimulationState.initial:
                 if (context.canPop()) {
                   context.pop();
@@ -893,17 +893,14 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
             QuickReplyChips(
               replies: const [
                 'Is the salary negotiable?',
-                'I am expecting around 12 million IDR/month',
+                'What benefits come with this offer?',
               ],
               onTap: _sendMessage,
             ),
           if (_currentState == SimulationState.jobdeskAnalyzerChat)
             QuickReplyChips(
               replies: [
-                if (_analysisResult != null && _analysisResult!.skills.any((s) => !_doesUserMeetSkill(s.skill)))
-                  'How to improve ${_analysisResult!.skills.firstWhere((s) => !_doesUserMeetSkill(s.skill)).skill}?'
-                else
-                  'How to improve TypeScript?',
+                if (gapSkill != null) 'How to improve $gapSkill?',
                 'Start mock interview',
               ],
               onTap: (reply) {
@@ -911,7 +908,7 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
                   final skill = reply.replaceAll('How to improve ', '').replaceAll('?', '');
                   _sendMessage('I want to focus on learning and improving my $skill skill. What resources or steps do you suggest?');
                 } else if (reply == 'Start mock interview') {
-                  _sendMessage('I am ready to start the mock technical interview for the ${_analysisResult?.jobTitle ?? "Frontend Developer"} position.');
+                  _sendMessage('I am ready to start the mock technical interview for the ${(_analysisResult?.jobTitle ?? '').isNotEmpty ? _analysisResult!.jobTitle : _targetRole} position.');
                 } else {
                   _sendMessage(reply);
                 }
@@ -925,22 +922,9 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
             timerText:
                 _secondsLeft != null ? _formatTime(_secondsLeft!) : null,
             hintText: _currentState == SimulationState.englishInterviewChat
-                ? (_isResponding
-                    ? 'Interviewer speaking... Mic auto-paused'
-                    : 'Speak clearly or type response...')
+                ? appTranslate(lang, 'simulation.english_hint')
                 : null,
             onSend: () => _sendMessage(_chatController.text),
-            onMicTap: () {
-              if (_currentState == SimulationState.englishInterviewChat) {
-                setState(() {
-                  _micMuted = !_micMuted;
-                });
-              } else {
-                Navigator.of(context).push(
-                  MaterialPageRoute(builder: (context) => const VoiceModePage()),
-                );
-              }
-            },
             onAskTap: () => _showAskOptions(context, lang),
             onRepositoriesTap: _showSessionHistory,
           ),
@@ -1005,20 +989,7 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
     );
   }
 
-  Widget _buildChatContent(AppLanguage lang) {
-    final chatWidget = _buildActiveChatStreamWidget(lang);
-
-    if (_currentState == SimulationState.englishInterviewChat) {
-      return Column(
-        children: [
-          _buildEnglishInterviewWebcam(lang),
-          Expanded(child: chatWidget),
-        ],
-      );
-    }
-
-    return chatWidget;
-  }
+  Widget _buildChatContent(AppLanguage lang) => _buildActiveChatStreamWidget(lang);
 
   Widget _buildActiveChatStreamWidget(AppLanguage lang) {
     switch (_currentState) {
@@ -1048,7 +1019,7 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
       children: [
         ChatBubble(
           message: appTranslate(lang, 'simulation.mentor_intro'),
-          time: '12:49 AM',
+          time: _clock(DateTime.now()),
         ),
         const SizedBox(height: 20),
         Padding(
@@ -1063,7 +1034,12 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
               SimulationOptionCard(
                 icon: Icons.account_balance_wallet_outlined,
                 label: appTranslate(lang, 'simulation.salary_negotiation'),
-                onTap: () => _goToState(SimulationState.salaryScenarios),
+                onTap: () {
+                  if (_salaryRoleController.text.trim().isEmpty) {
+                    _salaryRoleController.text = _targetRole;
+                  }
+                  _goToState(SimulationState.salaryScenarios);
+                },
               ),
               SimulationOptionCard(
                 icon: Icons.video_call_rounded,
@@ -1083,120 +1059,76 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
   }
 
   Future<void> _startEnglishInterview() async {
+    final role = _targetRole;
+    final name = _firstName;
     await _startNewSession(
       type: 'recruiter',
-      companyName: 'Gojek',
-      role: 'Software Engineer',
-      level: 'General',
-      initialBotMessage: 'Welcome to Gojek. I\'m Maya from the Engineering recruitment team. Let\'s start with a brief introduction. Can you tell me about your background and why you are interested in the Software Engineering role at Gojek?',
+      companyName: '',
+      role: role,
+      level: 'English',
+      initialBotMessage: "Hello${name == null ? '' : ' $name'}! I'm Maya, and I'll be interviewing you "
+          'today for the $role position. This interview is conducted entirely in English. '
+          "Let's start with a brief introduction: can you tell me about your background and "
+          "why you're interested in this role?",
       targetState: SimulationState.englishInterviewChat,
     );
   }
 
-  /// State 2: Career Simulation - Company scenario selection
+  /// State 2: workplace tasks for the user's weakest assessed areas, or,
+  /// before the first assessment, the areas their target role needs most.
   Widget _buildCareerScenarios(AppLanguage lang) {
+    final gapRows = ref.watch(skillGapProvider).value ?? const [];
+    final role = _targetRole;
+    final areas = <({String slug, String name, String level})>[];
+    for (final raw in gapRows) {
+      if (raw is! Map || raw['slug'] is! String) continue;
+      areas.add((
+        slug: raw['slug'] as String,
+        name: raw['skill']?.toString() ?? raw['slug'] as String,
+        level: appTranslate(lang, switch (raw['status']) {
+          'critical' => 'simulation.level_critical',
+          'developing' => 'simulation.level_developing',
+          _ => 'simulation.level_strong',
+        }),
+      ));
+    }
+    if (areas.isEmpty) {
+      final required = requirementsFor(ref.read(userProfileProvider).value?.role).entries.toList()
+        ..sort((a, b) => b.value.compareTo(a.value));
+      for (final e in required) {
+        final category = categoryBySlug(e.key);
+        if (category != null) {
+          areas.add((slug: category.slug, name: category.name, level: appTranslate(lang, 'simulation.level_required')));
+        }
+      }
+    }
+    final shown = areas.where((a) => WorkplaceScenarios.briefs.containsKey(a.slug)).take(4);
+
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       children: [
         ChatBubble(
           message: appTranslate(lang, 'simulation.select_scenario'),
-          time: '12:49 AM',
+          time: _clock(DateTime.now()),
         ),
         const SizedBox(height: 16),
         Padding(
           padding: const EdgeInsets.only(left: 46),
           child: Column(
             children: [
-              CompanyScenarioCard(
-                companyName: 'EduNext (EdTech)',
-                role: 'Junior Frontend Developer',
-                focus: 'CSS/Tailwind',
-                level: 'Junior',
-                onTap: () => _startNewSession(
-                  type: 'career',
-                  companyName: 'EduNext (EdTech)',
-                  role: 'Junior Frontend Developer',
-                  level: 'Junior',
-                  initialBotMessage: 'The designer sent a Figma file:\n\n"Budi, here is the responsive mockup for the class page. Breakpoints: mobile (375px), tablet (768px), desktop (1440px). Please implement according to the spec, prioritizing mobile-first."',
-                  targetState: SimulationState.careerChat,
-                ),
-              ),
-              CompanyScenarioCard(
-                companyName: 'TokoBuild (E-commerce)',
-                role: 'Frontend Developer',
-                focus: 'Web Performance',
-                level: 'Mid',
-                onTap: () => _startNewSession(
-                  type: 'career',
-                  companyName: 'TokoBuild (E-commerce)',
-                  role: 'Frontend Developer',
-                  level: 'Mid',
-                  initialBotMessage: 'Budi, our e-commerce checkout page load time has spiked. Review the code split settings and recommend a performance solution.',
-                  targetState: SimulationState.careerChat,
-                ),
-              ),
-              CompanyScenarioCard(
-                companyName: 'HealthConnect (HealthTech)',
-                role: 'Junior Frontend Developer',
-                focus: 'Accessibility',
-                level: 'Junior',
-                onTap: () => _startNewSession(
-                  type: 'career',
-                  companyName: 'HealthConnect (HealthTech)',
-                  role: 'Junior Frontend Developer',
-                  level: 'Junior',
-                  initialBotMessage: 'Hello Budi, we need to secure WCAG 2.1 AA accessibility compliance for our health portal. Start audit on the onboarding forms.',
-                  targetState: SimulationState.careerChat,
-                ),
-              ),
-              CompanyScenarioCard(
-                companyName: 'DataFlow (SaaS Analytics)',
-                role: 'Frontend Developer',
-                focus: 'State Management',
-                level: 'Mid',
-                onTap: () => _startNewSession(
-                  type: 'career',
-                  companyName: 'DataFlow (SaaS Analytics)',
-                  role: 'Frontend Developer',
-                  level: 'Mid',
-                  initialBotMessage: 'Budi, the dashboard states are causing infinite re-renders. Check the Redux/Zustand slice updates.',
-                  targetState: SimulationState.careerChat,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  /// State 3.5: Salary Scenarios - Company level selection
-  Widget _buildSalaryScenarios(AppLanguage lang) {
-    return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      children: [
-        ChatBubble(
-          message: appTranslate(lang, 'simulation.select_salary'),
-          time: '12:49 AM',
-        ),
-        const SizedBox(height: 16),
-        Padding(
-          padding: const EdgeInsets.only(left: 46),
-          child: Column(
-            children: [
-              for (final c in _salaryCompanies)
-                SalaryScenarioCard(
-                  companyName: c['name']!,
-                  salaryRange: c['range']!,
-                  level: c['role']!,
+              for (final a in shown)
+                CompanyScenarioCard(
+                  companyName: a.name,
+                  role: role,
+                  focus: appTranslate(lang, 'simulation.workplace_task'),
+                  level: a.level,
                   onTap: () => _startNewSession(
-                    type: 'salary',
-                    companyName: c['name']!,
-                    role: c['role']!,
-                    level: c['role']!,
-                    initialBotMessage:
-                        'Hello! I am the HR Negotiator from ${c['name']}. We are hiring a ${c['role']} with an offer in the range of ${c['range']}. How would you like to respond to this offer?',
-                    targetState: SimulationState.salaryChat,
+                    type: 'career',
+                    companyName: a.name,
+                    role: role,
+                    level: a.level,
+                    initialBotMessage: WorkplaceScenarios.opening(a.slug, role: role, firstName: _firstName),
+                    targetState: SimulationState.careerChat,
                   ),
                 ),
             ],
@@ -1206,22 +1138,84 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
     );
   }
 
-  /// State 4: Salary Negotiation - HR message
-  Widget _buildSalaryChat() {
+  /// State 3: the user describes the offer they want to practise negotiating.
+  Widget _buildSalaryScenarios(AppLanguage lang) {
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       children: [
-        VoiceChatBubble(
-          message:
-              'I am the HR Manager from Startup Fintech. We are offering 4-6m/month for this Junior position. What are your salary expectations?',
-          time: '12:49 AM',
-          onVoiceTap: () {
-            Navigator.of(
-              context,
-            ).push(MaterialPageRoute(builder: (_) => const VoiceModePage()));
-          },
+        ChatBubble(
+          message: appTranslate(lang, 'simulation.salary_setup_intro'),
+          time: _clock(DateTime.now()),
+        ),
+        const SizedBox(height: 16),
+        Padding(
+          padding: const EdgeInsets.only(left: 46),
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Theme.of(context).cardColor,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Theme.of(context).dividerColor),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _salaryField(_salaryRoleController, appTranslate(lang, 'simulation.salary_role')),
+                const SizedBox(height: 12),
+                _salaryField(_salaryCompanyController, appTranslate(lang, 'simulation.salary_company')),
+                const SizedBox(height: 12),
+                _salaryField(_salaryOfferController, appTranslate(lang, 'simulation.salary_offer'), numeric: true),
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: _startSalaryNegotiation,
+                  child: Text(appTranslate(lang, 'simulation.salary_start')),
+                ),
+              ],
+            ),
+          ),
         ),
       ],
+    );
+  }
+
+  Widget _salaryField(TextEditingController controller, String label, {bool numeric = false}) {
+    return TextField(
+      controller: controller,
+      keyboardType: numeric ? TextInputType.number : TextInputType.text,
+      inputFormatters: numeric
+          ? [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(12)]
+          : [LengthLimitingTextInputFormatter(80)],
+      decoration: InputDecoration(
+        labelText: label,
+        prefixText: numeric ? 'Rp ' : null,
+        isDense: true,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+      ),
+      style: const TextStyle(fontSize: 13),
+    );
+  }
+
+  void _startSalaryNegotiation() {
+    final lang = ref.read(languageProvider);
+    final role = _salaryRoleController.text.trim();
+    final company = _salaryCompanyController.text.trim();
+    final offer = int.tryParse(_salaryOfferController.text.trim());
+    if (role.isEmpty || offer == null || offer < 100000) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(appTranslate(lang, 'simulation.salary_invalid'))),
+      );
+      return;
+    }
+    final name = _firstName;
+    _startNewSession(
+      type: 'salary',
+      companyName: company,
+      role: role,
+      level: 'Offer ${_rupiah(offer)}',
+      initialBotMessage: "Hello${name == null ? '' : ' $name'}! I'm Maya from the HR team"
+          "${company.isEmpty ? '' : ' at $company'}. We'd like to offer you the $role position "
+          'with a monthly salary of ${_rupiah(offer)}. How do you feel about this offer?',
+      targetState: SimulationState.salaryChat,
     );
   }
 
@@ -1237,7 +1231,7 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
         ChatBubble(
           message:
               appTranslate(lang, 'simulation.jobdesk_intro'),
-          time: '12:49 AM',
+          time: _clock(DateTime.now()),
         ),
         const SizedBox(height: 16),
         
@@ -1319,76 +1313,13 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
 
         Padding(
           padding: const EdgeInsets.only(left: 46),
-          child: Column(
-            children: [
-              JobListingCard(
-                jobTitle: 'Frontend Developer',
-                company: 'Gojek',
-                location: 'Jakarta',
-                source: 'LinkedIn',
-                matchPercent: 80,
-                skills: const [
-                  SkillTag(name: 'ReactJS'),
-                  SkillTag(name: 'TypeScript', isMatched: false),
-                  SkillTag(name: 'Tailwind CSS'),
-                  SkillTag(name: 'Web Performance'),
-                ],
-                salary: '8-15 M/month',
-                postedTime: '1 day ago',
-                experienceLevel: 'Entry-Mid',
-                onAnalyze: () => _buildAndOpenJobAnalysis(
-                  jobTitle: 'Frontend Developer',
-                  company: 'Gojek',
-                  location: 'Jakarta, Indonesia',
-                  source: 'LinkedIn',
-                ),
-              ),
-              JobListingCard(
-                jobTitle: 'React Developer',
-                company: 'Tokopedia',
-                location: 'Jakarta',
-                source: 'Jobstreet',
-                matchPercent: 60,
-                skills: const [
-                  SkillTag(name: 'ReactJS'),
-                  SkillTag(name: 'Redux', isMatched: false),
-                  SkillTag(name: 'Unit Testing', isMatched: false),
-                  SkillTag(name: 'CSS-in-JS'),
-                  SkillTag(name: 'Accessibility'),
-                ],
-                salary: '10-18 M/month',
-                postedTime: '2 days ago',
-                experienceLevel: 'Mid',
-                onAnalyze: () => _buildAndOpenJobAnalysis(
-                  jobTitle: 'React Developer',
-                  company: 'Tokopedia',
-                  location: 'Jakarta, Indonesia',
-                  source: 'Jobstreet',
-                ),
-              ),
-              JobListingCard(
-                jobTitle: 'UI Engineer',
-                company: 'Traveloka',
-                location: 'Jakarta',
-                source: 'Glints',
-                matchPercent: 72,
-                skills: const [
-                  SkillTag(name: 'ReactJS'),
-                  SkillTag(name: 'CSS/SCSS'),
-                  SkillTag(name: 'Design System'),
-                  SkillTag(name: 'Figma', isMatched: false),
-                ],
-                salary: '12-20 M/month',
-                postedTime: '3 days ago',
-                experienceLevel: 'Mid-Senior',
-                onAnalyze: () => _buildAndOpenJobAnalysis(
-                  jobTitle: 'UI Engineer',
-                  company: 'Traveloka',
-                  location: 'Jakarta, Indonesia',
-                  source: 'Glints',
-                ),
-              ),
-            ],
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: ActionChip(
+              avatar: const Icon(Icons.flag_outlined, size: 16, color: AppColors.primaryBlue),
+              label: Text('${appTranslate(lang, 'simulation.analyze_target')}: $_targetRole'),
+              onPressed: () => _buildAndOpenJobAnalysis(jobTitle: _targetRole),
+            ),
           ),
         ),
       ],
@@ -1416,7 +1347,6 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
         _scrollToBottom();
 
         final showAnalysisCard = _currentState == SimulationState.jobdeskAnalyzerChat && _analysisResult != null;
-        final showMicStatus = _currentState == SimulationState.englishInterviewChat && !_isEnding;
 
         final listItems = <Widget>[];
 
@@ -1426,24 +1356,11 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
 
         for (int i = 0; i < messages.length; i++) {
           final msg = messages[i];
-          final timeStr = "${msg.timestamp.hour.toString().padLeft(2, '0')}:${msg.timestamp.minute.toString().padLeft(2, '0')}";
-          if (msg.sender == 'ai') {
-            listItems.add(VoiceChatBubble(
-              message: msg.text,
-              time: timeStr,
-              onVoiceTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const VoiceModePage()),
-                );
-              },
-            ));
-          } else {
-            listItems.add(ChatBubble(
-              message: msg.text,
-              time: timeStr,
-              isUser: true,
-            ));
-          }
+          listItems.add(ChatBubble(
+            message: msg.text,
+            time: _clock(msg.timestamp),
+            isUser: msg.sender != 'ai',
+          ));
         }
 
         if (_isResponding) {
@@ -1469,10 +1386,6 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
               ),
             ),
           );
-        }
-
-        if (showMicStatus) {
-          listItems.add(_buildEnglishMicStatus(context, lang));
         }
 
         return ListView.builder(
@@ -1712,1632 +1625,6 @@ class _CareerSimulationPageState extends ConsumerState<CareerSimulationPage> {
           ),
         ],
       ),
-    );
-  }
-
-  // ════════════════════════════════════════════════════════════════════════════
-  // ENGLISH INTERVIEW: Full-screen premium dark-mode interview experience
-  // Mirrors the HackerRank-style web component (EnglishInterviewSimulation.tsx)
-  // ════════════════════════════════════════════════════════════════════════════
-
-  Widget _buildEnglishInterviewScreen(BuildContext context, AppLanguage lang) {
-    final isDark = _englishInterviewDarkMode;
-    final bgColor = isDark ? const Color(0xFF090B11) : Colors.white;
-    final borderColor =
-        isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0);
-
-    // Show the full-page evaluation report when the interview is finished
-    if (_englishInterviewReport != null) {
-      return _buildEnglishInterviewReport(context, lang, isDark);
-    }
-
-    return Scaffold(
-      backgroundColor: bgColor,
-      body: Stack(
-        children: [
-          // Glowing perspective grid horizon at bottom (dark mode only)
-          if (isDark)
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              height: 200,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: const Alignment(0, 1.5),
-                    radius: 1.0,
-                    colors: [
-                      const Color(0xFF1E3A5F).withOpacity(0.4),
-                      Colors.transparent,
-                    ],
-                  ),
-                ),
-              ),
-            ),
-
-          // Main content
-          SafeArea(
-            child: Column(
-              children: [
-                // ── Top Navigation Bar ──────────────────────────────────────
-                _buildEnglishInterviewTopBar(context, lang, isDark, borderColor),
-
-                // ── Main Content Area ───────────────────────────────────────
-                if (_isEnding)
-                  Expanded(child: _buildEnglishInterviewLoading(isDark))
-                else
-                  Expanded(
-                    child: _showTranscriptPane
-                        ? _buildEnglishInterviewContent(
-                            context, lang, isDark)
-                        : _buildTranscriptHidden(isDark),
-                  ),
-
-                // ── Bottom Floating Control Pill ────────────────────────────
-                _buildEnglishInterviewBottomPill(context, isDark, borderColor),
-                const SizedBox(height: 8),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEnglishInterviewTopBar(
-      BuildContext context, AppLanguage lang, bool isDark, Color borderColor) {
-    final subColor =
-        isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: isDark
-            ? const Color(0xFF090B11).withOpacity(0.9)
-            : Colors.white.withOpacity(0.95),
-        border: Border(bottom: BorderSide(color: borderColor)),
-      ),
-      child: Row(
-        children: [
-          // Back button
-          GestureDetector(
-            onTap: () => _goToState(SimulationState.initial),
-            child: Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: borderColor),
-                color: isDark
-                    ? Colors.white.withOpacity(0.05)
-                    : Colors.black.withOpacity(0.03),
-              ),
-              child: Icon(Icons.arrow_back_ios_new,
-                  size: 16,
-                  color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
-            ),
-          ),
-          const SizedBox(width: 10),
-
-          // Pulsing green timer badge
-          if (_secondsLeft != null)
-            Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: const Color(0xFF10B981).withOpacity(0.1),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                    color: const Color(0xFF10B981).withOpacity(0.3)),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 6,
-                    height: 6,
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Color(0xFF10B981),
-                    ),
-                  ),
-                  const SizedBox(width: 5),
-                  Text(
-                    _formatTime(_secondsLeft!),
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF10B981),
-                      letterSpacing: 0.4,
-                      fontFamily: 'Poppins',
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          const SizedBox(width: 8),
-
-          // Session label
-          Expanded(
-            child: Text(
-              'Gojek SE Simulation',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: subColor,
-                fontFamily: 'Poppins',
-              ),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-
-          // Dark/Light mode toggle
-          GestureDetector(
-            onTap: () =>
-                setState(() => _englishInterviewDarkMode = !_englishInterviewDarkMode),
-            child: Container(
-              width: 36,
-              height: 36,
-              margin: const EdgeInsets.only(left: 4),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: borderColor),
-              ),
-              child: Icon(
-                isDark ? Icons.wb_sunny_outlined : Icons.dark_mode_outlined,
-                size: 17,
-                color: subColor,
-              ),
-            ),
-          ),
-          const SizedBox(width: 6),
-
-          // End Interview button (red pill)
-          if (_secondsLeft != null)
-            GestureDetector(
-              onTap: _isEnding ? null : _endSimulation,
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFF4F60),
-                  borderRadius: BorderRadius.circular(10),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFFFF4F60).withOpacity(0.2),
-                      blurRadius: 8,
-                    )
-                  ],
-                ),
-                child: _isEnding
-                    ? const SizedBox(
-                        width: 14,
-                        height: 14,
-                        child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            valueColor:
-                                AlwaysStoppedAnimation(Colors.white)),
-                      )
-                    : const Text(
-                        'End Interview',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                          fontFamily: 'Poppins',
-                        ),
-                      ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEnglishInterviewLoading(bool isDark) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          SizedBox(
-            width: 32,
-            height: 32,
-            child: CircularProgressIndicator(
-              strokeWidth: 2.5,
-              valueColor: AlwaysStoppedAnimation(
-                isDark ? const Color(0xFF00F0FF) : AppColors.primaryBlue,
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'Generating your evaluation report...',
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-              color: isDark
-                  ? const Color(0xFF94A3B8)
-                  : const Color(0xFF64748B),
-              fontFamily: 'Poppins',
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTranscriptHidden(bool isDark) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.hide_source_outlined,
-              size: 40,
-              color: isDark
-                  ? const Color(0xFF475569)
-                  : const Color(0xFF94A3B8)),
-          const SizedBox(height: 12),
-          Text(
-            'Transcript pane is hidden',
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-              fontFamily: 'Poppins',
-              color: isDark
-                  ? const Color(0xFF64748B)
-                  : const Color(0xFF94A3B8),
-            ),
-          ),
-          const SizedBox(height: 12),
-          GestureDetector(
-            onTap: () => setState(() => _showTranscriptPane = true),
-            child: Text(
-              'Show Pane',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: isDark
-                    ? const Color(0xFF00F0FF)
-                    : AppColors.primaryBlue,
-                fontFamily: 'Poppins',
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEnglishInterviewContent(
-      BuildContext context, AppLanguage lang, bool isDark) {
-    if (_currentSessionId.isEmpty) {
-      return _buildEnglishInterviewLoading(isDark);
-    }
-
-    return StreamBuilder<List<ChatMessage>>(
-      stream: _chatMessages(),
-      builder: (ctx, snapshot) {
-        final messages = snapshot.data ?? [];
-
-        // Get current interviewer question (latest bot message)
-        final lastBotMsg = messages.reversed
-            .firstWhere((m) => m.sender == 'ai',
-                orElse: () => ChatMessage(
-                    id: '',
-                    sender: 'ai',
-                    text: 'Connecting to Gojek Recruitment Service...',
-                    timestamp: DateTime.now()))
-            .text;
-
-        final isMicActive = !_micMuted && !_isResponding;
-
-        return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // ── Webcam Preview Card ─────────────────────────────────────
-              _buildEnglishInterviewWebcam(lang),
-              const SizedBox(height: 16),
-
-              // ── Interviewer Question Bubble ─────────────────────────────
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: const Color(0xFF00F0FF).withOpacity(0.1),
-                      border: Border.all(
-                          color: const Color(0xFF00F0FF).withOpacity(0.3)),
-                    ),
-                    child: const Center(
-                      child: Text('⁕',
-                          style: TextStyle(
-                              fontSize: 16, color: Color(0xFF00F0FF))),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      lastBotMsg,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w500,
-                        height: 1.55,
-                        color: isDark
-                            ? const Color(0xFFE2E8F0)
-                            : const Color(0xFF1E293B),
-                        fontFamily: 'Poppins',
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-
-              // ── Candidate Transcript / Mic Status Bubble ────────────────
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? const Color(0xFF0F172A).withOpacity(0.7)
-                      : const Color(0xFFF8FAFC),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: isDark
-                        ? const Color(0xFF1E293B)
-                        : const Color(0xFFE2E8F0),
-                  ),
-                  boxShadow: isDark
-                      ? [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.2),
-                            blurRadius: 12,
-                          )
-                        ]
-                      : null,
-                ),
-                child: _englishAnswerController.text.isNotEmpty
-                    ? Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              _englishAnswerController.text,
-                              style: TextStyle(
-                                fontSize: 13,
-                                height: 1.5,
-                                color: isDark
-                                    ? const Color(0xFFCBD5E1)
-                                    : const Color(0xFF475569),
-                                fontFamily: 'Poppins',
-                              ),
-                            ),
-                          ),
-                          Container(
-                            width: 6,
-                            height: 14,
-                            color: const Color(0xFF00F0FF),
-                          ),
-                        ],
-                      )
-                    : Row(
-                        children: [
-                          if (isMicActive) ...[
-                            const _MicWaveIndicator(),
-                            const SizedBox(width: 10),
-                          ],
-                          Text(
-                            _isResponding
-                                ? 'Interviewer speaking... Mic auto-paused'
-                                : _micMuted
-                                    ? 'Microphone muted'
-                                    : 'Listening...',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                              fontFamily: 'Poppins',
-                              color: isDark
-                                  ? const Color(0xFF64748B)
-                                  : const Color(0xFF94A3B8),
-                            ),
-                          ),
-                        ],
-                      ),
-              ),
-              const SizedBox(height: 14),
-
-              // ── Text Input + Send Answer ────────────────────────────────
-              Row(
-                children: [
-                  Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? const Color(0xFF0F172A).withOpacity(0.5)
-                            : Colors.white,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: isDark
-                              ? const Color(0xFF1E293B)
-                              : const Color(0xFFE2E8F0),
-                        ),
-                      ),
-                      child: TextField(
-                        controller: _englishAnswerController,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: isDark
-                              ? const Color(0xFFCBD5E1)
-                              : const Color(0xFF1E293B),
-                          fontFamily: 'Poppins',
-                        ),
-                        decoration: InputDecoration(
-                          hintText: _isResponding
-                              ? 'Interviewer speaking... Mic auto-paused'
-                              : 'Speak clearly or type response...',
-                          hintStyle: TextStyle(
-                            fontSize: 12,
-                            color: isDark
-                                ? const Color(0xFF475569)
-                                : const Color(0xFF94A3B8),
-                            fontFamily: 'Poppins',
-                          ),
-                          border: InputBorder.none,
-                          isDense: true,
-                          contentPadding:
-                              const EdgeInsets.symmetric(vertical: 10),
-                        ),
-                        enabled: !_isResponding,
-                        onSubmitted: (v) => _sendEnglishInterviewMessage(),
-                        onChanged: (_) => setState(() {}),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  GestureDetector(
-                    onTap: (_isResponding ||
-                            _englishAnswerController.text.trim().isEmpty)
-                        ? null
-                        : _sendEnglishInterviewMessage,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 12),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF00F0FF).withOpacity(0.12),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                            color: const Color(0xFF00F0FF).withOpacity(0.3)),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            'Send',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                              color: (_isResponding ||
-                                      _englishAnswerController.text
-                                          .trim()
-                                          .isEmpty)
-                                  ? const Color(0xFF00F0FF).withOpacity(0.4)
-                                  : const Color(0xFF00F0FF),
-                              fontFamily: 'Poppins',
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          Icon(
-                            Icons.arrow_forward_rounded,
-                            size: 14,
-                            color: (_isResponding ||
-                                    _englishAnswerController.text
-                                        .trim()
-                                        .isEmpty)
-                                ? const Color(0xFF00F0FF).withOpacity(0.4)
-                                : const Color(0xFF00F0FF),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-
-              // Previous messages (collapsible history)
-              if (messages.length > 1) ...[
-                const SizedBox(height: 20),
-                Divider(
-                  color: isDark
-                      ? const Color(0xFF1E293B)
-                      : const Color(0xFFE2E8F0),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Previous Messages',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: isDark
-                        ? const Color(0xFF475569)
-                        : const Color(0xFF94A3B8),
-                    fontFamily: 'Poppins',
-                    letterSpacing: 0.3,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                ...messages.map((msg) {
-                  final timeStr =
-                      '${msg.timestamp.hour.toString().padLeft(2, '0')}:${msg.timestamp.minute.toString().padLeft(2, '0')}';
-                  final isAi = msg.sender == 'ai';
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 24,
-                          height: 24,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: isAi
-                                ? const Color(0xFF00F0FF).withOpacity(0.1)
-                                : AppColors.primaryBlue.withOpacity(0.1),
-                          ),
-                          child: Icon(
-                            isAi ? Icons.smart_toy_outlined : Icons.person_outline,
-                            size: 13,
-                            color: isAi
-                                ? const Color(0xFF00F0FF)
-                                : AppColors.primaryBlue,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                msg.text,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  height: 1.45,
-                                  color: isDark
-                                      ? const Color(0xFF94A3B8)
-                                      : const Color(0xFF64748B),
-                                  fontFamily: 'Poppins',
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                timeStr,
-                                style: TextStyle(
-                                  fontSize: 9,
-                                  color: isDark
-                                      ? const Color(0xFF334155)
-                                      : const Color(0xFFCBD5E1),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                }),
-              ],
-
-              const SizedBox(height: 80), // Space for bottom pill
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildEnglishInterviewBottomPill(
-      BuildContext context, bool isDark, Color borderColor) {
-    final isMicActive = !_micMuted && !_isResponding;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
-        decoration: BoxDecoration(
-          color: isDark
-              ? const Color(0xFF090B11).withOpacity(0.9)
-              : Colors.white.withOpacity(0.95),
-          borderRadius: BorderRadius.circular(40),
-          border: Border.all(color: borderColor),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(isDark ? 0.4 : 0.06),
-              blurRadius: 20,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // Mic toggle
-            _englishPillButton(
-              icon: isMicActive ? Icons.mic_rounded : Icons.mic_off_rounded,
-              isActive: isMicActive,
-              isRed: _micMuted,
-              onTap: () => setState(() => _micMuted = !_micMuted),
-              tooltip: _micMuted ? 'Unmute Mic' : 'Mute Mic',
-            ),
-            const SizedBox(width: 16),
-
-            // Camera toggle
-            _englishPillButton(
-              icon: _cameraActive
-                  ? Icons.videocam_rounded
-                  : Icons.videocam_off_rounded,
-              isActive: _cameraActive,
-              isRed: !_cameraActive,
-              onTap: () => setState(() => _cameraActive = !_cameraActive),
-              tooltip: _cameraActive ? 'Disable Camera' : 'Enable Camera',
-            ),
-            const SizedBox(width: 16),
-
-            // Transcript pane toggle
-            _englishPillButton(
-              icon: _showTranscriptPane
-                  ? Icons.chat_bubble_outline_rounded
-                  : Icons.chat_bubble_rounded,
-              isActive: _showTranscriptPane,
-              isRed: false,
-              onTap: () =>
-                  setState(() => _showTranscriptPane = !_showTranscriptPane),
-              tooltip: _showTranscriptPane ? 'Hide Transcript' : 'Show Transcript',
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _englishPillButton({
-    required IconData icon,
-    required bool isActive,
-    required bool isRed,
-    required VoidCallback onTap,
-    required String tooltip,
-  }) {
-    final activeColor = const Color(0xFF00F0FF);
-    final redColor = const Color(0xFFFF4F60);
-    final color = isRed ? redColor : (isActive ? activeColor : const Color(0xFF64748B));
-
-    return Tooltip(
-      message: tooltip,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: isRed
-                ? redColor.withOpacity(0.1)
-                : (isActive
-                    ? activeColor.withOpacity(0.1)
-                    : Colors.grey.withOpacity(0.08)),
-            border: Border.all(
-              color: isRed
-                  ? redColor.withOpacity(0.3)
-                  : (isActive
-                      ? activeColor.withOpacity(0.3)
-                      : Colors.grey.withOpacity(0.2)),
-              width: 1.5,
-            ),
-          ),
-          child: Icon(icon, size: 18, color: color),
-        ),
-      ),
-    );
-  }
-
-  // Send message in English Interview mode using dedicated controller
-  Future<void> _sendEnglishInterviewMessage() async {
-    final text = _englishAnswerController.text.trim();
-    if (text.isEmpty) return;
-    _englishAnswerController.clear();
-    setState(() {});
-    await _sendMessage(text);
-  }
-
-  // ════════════════════════════════════════════════════════════════════════════
-  // ENGLISH INTERVIEW: Full-page Evaluation Report (HackerRank style)
-  // ════════════════════════════════════════════════════════════════════════════
-
-  Widget _buildEnglishInterviewReport(
-      BuildContext context, AppLanguage lang, bool isDark) {
-    final report = _englishInterviewReport!;
-    final score = (report['score'] as num?)?.toInt() ?? 0;
-    final isPassed = report['is_passed'] == true;
-    final feedback = (report['feedback'] ?? '').toString();
-    final scoreColor = _scoreColor(score);
-    final userProfile = ref.watch(userProfileProvider).value;
-    final candidateName = userProfile?.displayName?.trim().isNotEmpty == true
-        ? userProfile!.displayName
-        : 'Candidate';
-    final bgColor = isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC);
-    final cardColor = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final borderColor =
-        isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
-    final textColor = isDark ? Colors.white : const Color(0xFF1E293B);
-    final subColor =
-        isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
-
-    return Scaffold(
-      backgroundColor: bgColor,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // ── Report Header ────────────────────────────────────────────
-            Container(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                border: Border(
-                    bottom: BorderSide(color: borderColor)),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Text(
-                              candidateName,
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: textColor,
-                                fontFamily: 'Poppins',
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: isPassed
-                                    ? const Color(0xFF10B981).withOpacity(0.1)
-                                    : const Color(0xFFEF4444).withOpacity(0.1),
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Text(
-                                isPassed ? 'Strong Fit' : 'Needs Improvement',
-                                style: TextStyle(
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.bold,
-                                  color: isPassed
-                                      ? const Color(0xFF10B981)
-                                      : const Color(0xFFEF4444),
-                                  fontFamily: 'Poppins',
-                                  letterSpacing: 0.5,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Gojek Software Engineering Screening Round • Just now',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: subColor,
-                            fontFamily: 'Poppins',
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  // Proceed / Finish button
-                  GestureDetector(
-                    onTap: () => _goToState(SimulationState.initial),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 8),
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                          color: isPassed
-                              ? const Color(0xFF10B981)
-                              : borderColor,
-                        ),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.check_rounded,
-                            size: 14,
-                            color: isPassed
-                                ? const Color(0xFF10B981)
-                                : subColor,
-                          ),
-                          const SizedBox(width: 5),
-                          Text(
-                            isPassed ? 'Next round' : 'Finish review',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              fontFamily: 'Poppins',
-                              color: isPassed
-                                  ? const Color(0xFF10B981)
-                                  : subColor,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // ── Scrollable Report Cards ──────────────────────────────────
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    // ── Waveform Recording Player Card ───────────────────
-                    _buildReportCard(
-                      cardColor: cardColor,
-                      borderColor: borderColor,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Text(
-                                'Interview Recording',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.bold,
-                                  color: textColor,
-                                  fontFamily: 'Poppins',
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 7, vertical: 2),
-                                decoration: BoxDecoration(
-                                  color: isDark
-                                      ? const Color(0xFF0F172A)
-                                      : const Color(0xFFF1F5F9),
-                                  borderRadius: BorderRadius.circular(5),
-                                ),
-                                child: Text(
-                                  candidateName,
-                                  style: TextStyle(
-                                    fontSize: 9,
-                                    color: subColor,
-                                    fontFamily: 'Poppins',
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 14),
-                          Row(
-                            children: [
-                              // Play/Pause
-                              GestureDetector(
-                                onTap: _toggleRecordingPlayback,
-                                child: Container(
-                                  width: 40,
-                                  height: 40,
-                                  decoration: const BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: Color(0xFF00F0FF),
-                                  ),
-                                  child: Icon(
-                                    _isPlayingRecording
-                                        ? Icons.pause_rounded
-                                        : Icons.play_arrow_rounded,
-                                    color: Colors.white,
-                                    size: 20,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              // Waveform bars
-                              Expanded(
-                                child: _buildWaveformPlayer(
-                                    isDark, borderColor),
-                              ),
-                              const SizedBox(width: 8),
-                              Icon(Icons.volume_up_outlined,
-                                  size: 16, color: subColor),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    const SizedBox(height: 12),
-
-                    // ── Score Card ───────────────────────────────────────
-                    _buildReportCard(
-                      cardColor: cardColor,
-                      borderColor: borderColor,
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'AI Summary Performance',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.bold,
-                                    color: textColor,
-                                    fontFamily: 'Poppins',
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  'Analyzed by Gojek\'s candidate evaluation engine. Covers technical accuracy, communication clarity, and engineering alignment.',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: subColor,
-                                    height: 1.5,
-                                    fontFamily: 'Poppins',
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Container(
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              color: isDark
-                                  ? const Color(0xFF0F172A)
-                                  : const Color(0xFFF8FAFC),
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: borderColor),
-                            ),
-                            child: Column(
-                              children: [
-                                Text(
-                                  '$score',
-                                  style: TextStyle(
-                                    fontSize: 28,
-                                    fontWeight: FontWeight.bold,
-                                    color: scoreColor,
-                                    fontFamily: 'Poppins',
-                                    height: 1,
-                                  ),
-                                ),
-                                Text(
-                                  'Score/100',
-                                  style: TextStyle(
-                                    fontSize: 9,
-                                    fontWeight: FontWeight.bold,
-                                    color: subColor,
-                                    letterSpacing: 0.4,
-                                    fontFamily: 'Poppins',
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    const SizedBox(height: 12),
-
-                    // ── Detailed Feedback Card ───────────────────────────
-                    _buildReportCard(
-                      cardColor: cardColor,
-                      borderColor: borderColor,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              const Text('✨', style: TextStyle(fontSize: 14)),
-                              const SizedBox(width: 6),
-                              Text(
-                                'Detailed Evaluation Feedback',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.bold,
-                                  color: textColor,
-                                  fontFamily: 'Poppins',
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          ..._renderFeedback(feedback),
-                        ],
-                      ),
-                    ),
-
-                    const SizedBox(height: 12),
-
-                    // ── Technical Background Card ────────────────────────
-                    _buildReportCard(
-                      cardColor: cardColor,
-                      borderColor: borderColor,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                'Technical Background\n(Software Engineering general)',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.bold,
-                                  color: textColor,
-                                  fontFamily: 'Poppins',
-                                ),
-                              ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 8, vertical: 3),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF10B981)
-                                      .withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                child: const Text(
-                                  'Strong Fit',
-                                  style: TextStyle(
-                                    fontSize: 9,
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFF10B981),
-                                    fontFamily: 'Poppins',
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'The candidate displays solid backend development capability matching Gojek\'s standards. '
-                            'Their understanding of low-latency concurrency models, event-driven architecture using Kafka, '
-                            'and distributed cache strategies with Redis fits general Software Engineering requirements.',
-                            style: TextStyle(
-                              fontSize: 12,
-                              height: 1.55,
-                              color: subColor,
-                              fontFamily: 'Poppins',
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    const SizedBox(height: 12),
-
-                    // ── Communication Card ───────────────────────────────
-                    _buildReportCard(
-                      cardColor: cardColor,
-                      borderColor: borderColor,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                'Communication & Collaboration',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.bold,
-                                  color: textColor,
-                                  fontFamily: 'Poppins',
-                                ),
-                              ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 8, vertical: 3),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF10B981)
-                                      .withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                child: const Text(
-                                  'Strong Fit',
-                                  style: TextStyle(
-                                    fontSize: 9,
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFF10B981),
-                                    fontFamily: 'Poppins',
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'The candidate clearly explained technical tradeoffs and architectural decisions. '
-                            'They showed ability to connect technical solutions to business problems and '
-                            'articulated cross-team collaboration skills. Comfortable with ambiguity and '
-                            'demonstrated ownership mentality.',
-                            style: TextStyle(
-                              fontSize: 12,
-                              height: 1.55,
-                              color: subColor,
-                              fontFamily: 'Poppins',
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    // ── Restart Button ───────────────────────────────────
-                    SizedBox(
-                      width: double.infinity,
-                      child: GestureDetector(
-                        onTap: _startEnglishInterview,
-                        child: Container(
-                          padding:
-                              const EdgeInsets.symmetric(vertical: 14),
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFF006EFF), Color(0xFF0055CC)],
-                            ),
-                            borderRadius: BorderRadius.circular(16),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFF006EFF)
-                                    .withOpacity(0.25),
-                                blurRadius: 16,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: const Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.refresh_rounded,
-                                  color: Colors.white, size: 18),
-                              SizedBox(width: 8),
-                              Text(
-                                'Restart Gojek SE Interview Simulation',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.bold,
-                                  fontFamily: 'Poppins',
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildReportCard({
-    required Color cardColor,
-    required Color borderColor,
-    required Widget child,
-  }) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: cardColor,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: borderColor),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: child,
-    );
-  }
-
-  Widget _buildWaveformPlayer(bool isDark, Color borderColor) {
-    const int barCount = 60;
-    const List<double> waveHeights = [
-      20, 24, 18, 30, 42, 28, 14, 22, 36, 48, 55, 30, 18, 12, 10,
-      24, 38, 44, 28, 14, 10, 20, 32, 50, 62, 75, 45, 20, 14, 22,
-      40, 52, 60, 30, 18, 10, 24, 38, 50, 32, 18, 22, 34, 48, 62,
-      28, 14, 10, 18, 30, 45, 58, 70, 38, 22, 14, 20, 32, 44, 28,
-    ];
-    const double totalDuration = 18 * 60 + 35;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SizedBox(
-          height: 32,
-          child: Row(
-            children: List.generate(barCount, (idx) {
-              final h = waveHeights[idx % waveHeights.length] / 100;
-              final isActive =
-                  idx < (_recordingProgress / totalDuration) * barCount;
-              return Expanded(
-                child: Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 0.8),
-                  height: 32 * h + 2,
-                  decoration: BoxDecoration(
-                    color: isActive
-                        ? const Color(0xFF00F0FF)
-                        : (isDark
-                            ? const Color(0xFF1E293B)
-                            : const Color(0xFFE2E8F0)),
-                    borderRadius: BorderRadius.circular(1),
-                  ),
-                ),
-              );
-            }),
-          ),
-        ),
-        const SizedBox(height: 4),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              _formatTime(_recordingProgress.toInt()),
-              style: TextStyle(
-                  fontSize: 10,
-                  color: isDark
-                      ? const Color(0xFF64748B)
-                      : const Color(0xFF94A3B8)),
-            ),
-            Text(
-              '18:35',
-              style: TextStyle(
-                  fontSize: 10,
-                  color: isDark
-                      ? const Color(0xFF64748B)
-                      : const Color(0xFF94A3B8)),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  void _toggleRecordingPlayback() {
-    setState(() => _isPlayingRecording = !_isPlayingRecording);
-    if (_isPlayingRecording) {
-      _recordingTimer?.cancel();
-      _recordingTimer = Timer.periodic(const Duration(seconds: 1), (t) {
-        if (!mounted || !_isPlayingRecording) {
-          t.cancel();
-          return;
-        }
-        setState(() {
-          _recordingProgress += 1;
-          if (_recordingProgress >= 18 * 60 + 35) {
-            _isPlayingRecording = false;
-            _recordingProgress = 0;
-            t.cancel();
-          }
-        });
-      });
-    } else {
-      _recordingTimer?.cancel();
-    }
-  }
-
-  Widget _buildEnglishInterviewWebcam(AppLanguage lang) {
-    final userProfile = ref.watch(userProfileProvider).value;
-    final displayName = userProfile?.displayName ?? '';
-    final initials = displayName.trim().isNotEmpty
-        ? displayName.trim().split(' ').map((p) => p.isEmpty ? '' : p[0]).take(2).join().toUpperCase()
-        : 'AC';
-
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-      height: 180,
-      decoration: BoxDecoration(
-        color: const Color(0xFF090B11),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFF0F172A), width: 1.5),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.3),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Stack(
-        children: [
-          // Live Cam feed visual placeholder / webcam stream
-          if (_cameraActive)
-            ClipRRect(
-              borderRadius: BorderRadius.circular(22),
-              child: Container(
-                width: double.infinity,
-                height: double.infinity,
-                color: const Color(0xFF131722),
-                child: const WebcamPreview(),
-              ),
-            )
-          else
-            Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    width: 60,
-                    height: 60,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: const Color(0xFF0F172A),
-                      border: Border.all(color: const Color(0xFF1E293B)),
-                    ),
-                    child: Center(
-                      child: Text(
-                        initials.toUpperCase(),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Camera Disabled',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: const Color(0xFF64748B),
-                      fontFamily: 'Poppins',
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-          // Green Pulsing Badge
-          Positioned(
-            top: 12,
-            right: 12,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.6),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.white.withOpacity(0.1)),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 6,
-                    height: 6,
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Color(0xFF10B981), // Emerald
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  const Text(
-                    'LIVE CAM',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 9,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 0.8,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          // Top Info Badge
-          Positioned(
-            top: 12,
-            left: 12,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.6),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.white.withOpacity(0.1)),
-              ),
-              child: const Text(
-                'Gojek SE Interview',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 9,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ),
-
-          // Bottom Control Overlay
-          Positioned(
-            bottom: 12,
-            left: 0,
-            right: 0,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _circularWebcamControl(
-                  icon: _cameraActive ? Icons.videocam : Icons.videocam_off,
-                  isActive: _cameraActive,
-                  onTap: () {
-                    setState(() {
-                      _cameraActive = !_cameraActive;
-                    });
-                  },
-                ),
-                const SizedBox(width: 16),
-                _circularWebcamControl(
-                  icon: _micMuted ? Icons.mic_off : Icons.mic,
-                  isActive: !_micMuted,
-                  onTap: () {
-                    setState(() {
-                      _micMuted = !_micMuted;
-                    });
-                  },
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _circularWebcamControl({
-    required IconData icon,
-    required bool isActive,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 38,
-        height: 38,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: isActive ? const Color(0xFF00F0FF).withOpacity(0.15) : Colors.red.withOpacity(0.15),
-          border: Border.all(
-            color: isActive ? const Color(0xFF00F0FF).withOpacity(0.3) : Colors.red.withOpacity(0.3),
-            width: 1.5,
-          ),
-        ),
-        child: Icon(
-          icon,
-          size: 18,
-          color: isActive ? const Color(0xFF00F0FF) : Colors.red,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildEnglishMicStatus(BuildContext context, AppLanguage lang) {
-    final isMicActive = !_micMuted && !_isResponding;
-    final statusText = _isResponding
-        ? 'Interviewer speaking... Mic auto-paused'
-        : _micMuted
-            ? 'Microphone muted'
-            : 'Listening...';
-
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Container(
-        margin: const EdgeInsets.only(left: 46, top: 8, bottom: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surfaceContainerHighest.withOpacity(0.5),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: Theme.of(context).dividerColor.withOpacity(0.3),
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (isMicActive) ...[
-              const _MicWaveIndicator(),
-              const SizedBox(width: 8),
-            ],
-            Text(
-              statusText,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w500,
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
-                fontFamily: 'Poppins',
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _MicWaveIndicator extends StatefulWidget {
-  const _MicWaveIndicator();
-
-  @override
-  State<_MicWaveIndicator> createState() => _MicWaveIndicatorState();
-}
-
-class _MicWaveIndicatorState extends State<_MicWaveIndicator> with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1200),
-    )..repeat();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) {
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          children: List.generate(3, (idx) {
-            final double phase = (idx * 0.3);
-            final double value = math.sin((_controller.value * 2 * math.pi) + phase).abs();
-            final double height = 3 + (value * 9);
-
-            return Container(
-              width: 2,
-              height: height,
-              margin: const EdgeInsets.symmetric(horizontal: 1),
-              decoration: BoxDecoration(
-                color: const Color(0xFF00F0FF),
-                borderRadius: BorderRadius.circular(1),
-              ),
-            );
-          }),
-        );
-      },
     );
   }
 }

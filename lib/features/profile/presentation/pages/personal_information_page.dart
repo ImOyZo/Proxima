@@ -172,28 +172,6 @@ class _PersonalInformationPageState extends ConsumerState<PersonalInformationPag
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  GestureDetector(
-                    onTap: () {
-                      // Profile photo upload has no backend support yet (no
-                      // avatar field on the user model and no upload endpoint),
-                      // so surface a notice instead of a dead tap.
-                      ScaffoldMessenger.of(context)
-                        ..hideCurrentSnackBar()
-                        ..showSnackBar(
-                          const SnackBar(
-                            content: Text('Changing profile photo is coming soon'),
-                          ),
-                        );
-                    },
-                    child: Text(
-                      'Change Photo',
-                      style: AppTextStyles.label.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
                   const SizedBox(height: 32),
 
                   // First Name

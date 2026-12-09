@@ -26,14 +26,6 @@ class SocialLoginRow extends ConsumerStatefulWidget {
 class _SocialLoginRowState extends ConsumerState<SocialLoginRow> {
   bool _busy = false;
 
-  void _showComingSoon(String provider) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text('$provider sign-in is coming soon')),
-      );
-  }
-
   Future<void> _signIn(
     Future<Map<String, dynamic>> Function() signInMethod,
   ) async {
@@ -98,12 +90,6 @@ class _SocialLoginRowState extends ConsumerState<SocialLoginRow> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             _SocialButton(
-              icon: Icons.facebook,
-              color: AppColors.facebook,
-              onTap: _busy ? null : () => _showComingSoon('Facebook'),
-            ),
-            const SizedBox(width: 20),
-            _SocialButton(
               svgAsset: 'assets/icons/google.svg',
               onTap: _busy ? null : () => _signIn(api.signInWithGoogle),
               iconSize: 24,
@@ -113,12 +99,6 @@ class _SocialLoginRowState extends ConsumerState<SocialLoginRow> {
               svgAsset: 'assets/icons/github.svg',
               onTap: _busy ? null : () => _signIn(api.signInWithGithub),
               iconSize: 24,
-            ),
-            const SizedBox(width: 20),
-            _SocialButton(
-              icon: Icons.apple,
-              color: AppColors.apple,
-              onTap: _busy ? null : () => _showComingSoon('Apple'),
             ),
           ],
         ),
@@ -136,16 +116,12 @@ class _SocialLoginRowState extends ConsumerState<SocialLoginRow> {
 }
 
 class _SocialButton extends StatelessWidget {
-  final IconData? icon;
-  final String? svgAsset;
-  final Color? color;
+  final String svgAsset;
   final VoidCallback? onTap;
   final double iconSize;
 
   const _SocialButton({
-    this.icon,
-    this.svgAsset,
-    this.color,
+    required this.svgAsset,
     required this.onTap,
     this.iconSize = 28,
   });
@@ -163,23 +139,17 @@ class _SocialButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
         ),
         child: Center(
-          child: svgAsset != null
-              ? SvgPicture.asset(
-                  svgAsset!,
-                  width: iconSize,
-                  height: iconSize,
-                  colorFilter: svgAsset!.contains('github')
-                      ? ColorFilter.mode(
-                          Theme.of(context).colorScheme.onSurface,
-                          BlendMode.srcIn,
-                        )
-                      : null,
-                )
-              : Icon(
-                  icon,
-                  color: color,
-                  size: iconSize,
-                ),
+          child: SvgPicture.asset(
+            svgAsset,
+            width: iconSize,
+            height: iconSize,
+            colorFilter: svgAsset.contains('github')
+                ? ColorFilter.mode(
+                    Theme.of(context).colorScheme.onSurface,
+                    BlendMode.srcIn,
+                  )
+                : null,
+          ),
         ),
       ),
     );

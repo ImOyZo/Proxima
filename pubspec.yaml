@@ -30,6 +30,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
@@ -37,3 +38,17 @@ flutter:
     - assets/images/
     - assets/icons/
     - assets/ml/
+
+# App icon generator: put a 1024x1024 PNG at assets/icon/app_icon.png, then
+# run `dart run flutter_launcher_icons`.
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icon/app_icon.png"
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/icon/app_icon.png"
+  # Padding (percent per side) so the logo fits inside the circle Android crops to.
+  adaptive_icon_foreground_inset: 26
+  # iOS shows transparent areas as black: fill them with white instead.
+  remove_alpha_ios: true
+  background_color_ios: "#FFFFFF"

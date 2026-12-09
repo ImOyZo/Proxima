@@ -9,13 +9,9 @@ import '../../../../core/providers/user_provider.dart';
 
 /// Connect GitHub during onboarding.
 ///
-/// Mirrors the website's GitHub integration flow (onboarding Step6 / the
-/// Integrations settings): the user supplies their GitHub username and we call
-/// `POST /api/users/:id/github/sync` on the backend, which fetches the account's
-/// public repositories and recomputes the readiness score. The previous version
-/// was a hardcoded mock (email/password form that faked success); this talks to
-/// the real backend so the connection is genuine and reflected everywhere the
-/// app reads `github_username` / readiness data.
+/// The user enters their GitHub username; ApiService.connectGithub checks it
+/// against GitHub's public API, counts the public repositories and saves the
+/// username to the user's profile.
 class ConnectGithubPage extends ConsumerStatefulWidget {
   const ConnectGithubPage({super.key});
 

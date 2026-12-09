@@ -29,13 +29,10 @@ void main() {
     await tester.tap(cardFinder);
     await tester.pumpAndSettle();
     
-    // Check if the chat bubble is found
-    expect(find.textContaining('I found several job listings'), findsOneWidget);
-    
-    // Check if the search bar hint text is found
+    // The intro explains the role search; there are no made-up job listings.
+    expect(find.textContaining('Type a job title'), findsOneWidget);
     expect(find.textContaining('Enter custom job'), findsOneWidget);
-    
-    // Check if the Gojek job card is found
-    expect(find.textContaining('Gojek'), findsOneWidget);
+    expect(find.textContaining('Analyze my target role'), findsOneWidget);
+    expect(find.textContaining('LinkedIn'), findsNothing);
   });
 }

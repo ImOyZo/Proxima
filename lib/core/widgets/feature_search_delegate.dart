@@ -94,13 +94,6 @@ const List<AppFeature> kAppFeatures = [
     keywords: ['password', 'security', 'keamanan'],
   ),
   AppFeature(
-    title: 'Notifications',
-    subtitle: 'Notification preferences',
-    icon: Icons.notifications_outlined,
-    route: '/notifications',
-    keywords: ['notifications', 'notifikasi', 'alerts'],
-  ),
-  AppFeature(
     title: 'Language & Appearance',
     subtitle: 'Theme and language settings',
     icon: Icons.palette_outlined,

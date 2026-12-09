@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -6,19 +5,27 @@ import '../../../../core/theme/app_colors.dart';
 import '../widgets/skill_match_ring.dart';
 import '../widgets/skill_breakdown_bar.dart';
 import '../widgets/recommendation_card.dart';
-import '../widgets/job_listing_card.dart';
 
-/// Data model for a job to be analyzed
+/// A key skill of the analysed role and whether the user meets it.
+class SkillTag {
+  final String name;
+  final bool isMatched;
+
+  const SkillTag({required this.name, this.isMatched = true});
+}
+
+/// A role analysis: key skills from the on-device model compared with the
+/// user's assessment results, plus the LLM's estimates.
 class JobAnalysisData {
   final String jobTitle;
-  final String company;
-  final String location;
-  final String source;
-  final String sourceIcon;
   final int matchPercent;
-  final String salary;
-  final String postedTime;
-  final String experienceLevel;
+
+  /// Whether the user has assessment results to compare with.
+  final bool assessed;
+
+  /// Estimated monthly salary range from the LLM, if it answered.
+  final String? salary;
+  final String? experienceLevel;
   final String jobDescription;
   final List<SkillTag> requiredSkills;
   final List<SkillProficiency> skillBreakdown;
@@ -26,13 +33,9 @@ class JobAnalysisData {
 
   const JobAnalysisData({
     required this.jobTitle,
-    required this.company,
-    required this.location,
-    required this.source,
-    this.sourceIcon = '',
     required this.matchPercent,
+    required this.assessed,
     required this.salary,
-    required this.postedTime,
     required this.experienceLevel,
     required this.jobDescription,
     required this.requiredSkills,
@@ -60,7 +63,6 @@ class _JobAnalysisPageState extends State<JobAnalysisPage>
     with SingleTickerProviderStateMixin {
   late AnimationController _fadeController;
   late Animation<double> _fadeAnimation;
-  bool _isJobSaved = false;
 
   @override
   void initState() {
@@ -106,31 +108,6 @@ class _JobAnalysisPageState extends State<JobAnalysisPage>
           ),
         ),
         centerTitle: true,
-        actions: [
-          IconButton(
-            icon: Icon(
-              _isJobSaved ? Icons.bookmark : Icons.bookmark_border,
-              color: _isJobSaved ? AppColors.primaryBlue : Theme.of(context).colorScheme.onSurface,
-            ),
-            onPressed: () {
-              setState(() => _isJobSaved = !_isJobSaved);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    _isJobSaved ? 'Job saved!' : 'Job removed from saved',
-                    style: GoogleFonts.poppins(fontSize: 13),
-                  ),
-                  behavior: SnackBarBehavior.floating,
-                  backgroundColor: AppColors.primaryDark,
-                  duration: const Duration(seconds: 1),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-              );
-            },
-          ),
-        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
           child: Divider(height: 1, color: Theme.of(context).dividerColor),
@@ -187,7 +164,7 @@ class _JobAnalysisPageState extends State<JobAnalysisPage>
     }
   }
 
-  /// Job title, company, location header section
+  /// Role title and what the comparison is based on
   Widget _buildJobHeader() {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -220,7 +197,7 @@ class _JobAnalysisPageState extends State<JobAnalysisPage>
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Icon(
-              Icons.business_rounded,
+              Icons.work_outline_rounded,
               color: AppColors.primaryBlue,
               size: 24,
             ),
@@ -239,86 +216,17 @@ class _JobAnalysisPageState extends State<JobAnalysisPage>
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 4),
                 Text(
-                  widget.jobData.company,
+                  widget.jobData.assessed
+                      ? 'Key skills compared with your assessment results'
+                      : 'Take the initial assessment to compare these skills with yours',
                   style: GoogleFonts.poppins(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.primaryBlue,
+                    fontSize: 11,
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
                   ),
                 ),
-                const SizedBox(height: 4),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    _buildSourceBadge(),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.schedule_outlined,
-                            size: 13, color: AppColors.textHint),
-                        const SizedBox(width: 3),
-                        Text(
-                          widget.jobData.postedTime,
-                          style: GoogleFonts.poppins(
-                            fontSize: 11,
-                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
               ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSourceBadge() {
-    Color badgeColor;
-    IconData badgeIcon;
-    
-    switch (widget.jobData.source.toLowerCase()) {
-      case 'linkedin':
-        badgeColor = const Color(0xFF0A66C2);
-        badgeIcon = Icons.link;
-        break;
-      case 'jobstreet':
-        badgeColor = const Color(0xFF1D2742);
-        badgeIcon = Icons.work_outline;
-        break;
-      case 'glints':
-        badgeColor = const Color(0xFF00BFA5);
-        badgeIcon = Icons.auto_awesome;
-        break;
-      default:
-        badgeColor = Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6);
-        badgeIcon = Icons.public;
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: badgeColor.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(4),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(badgeIcon, size: 10, color: badgeColor),
-          const SizedBox(width: 3),
-          Text(
-            widget.jobData.source,
-            style: GoogleFonts.poppins(
-              fontSize: 9,
-              fontWeight: FontWeight.w600,
-              color: badgeColor,
             ),
           ),
         ],
@@ -382,8 +290,8 @@ class _JobAnalysisPageState extends State<JobAnalysisPage>
               Expanded(
                 child: _buildStatCard(
                   icon: Icons.monetization_on_outlined,
-                  label: 'Salary\nRange',
-                  value: widget.jobData.salary.split(' ').first,
+                  label: 'Est. Salary\n(Rp M/month)',
+                  value: widget.jobData.salary?.split(' ').first ?? '—',
                   color: AppColors.primaryBlue,
                 ),
               ),
@@ -557,16 +465,10 @@ class _JobAnalysisPageState extends State<JobAnalysisPage>
               height: 1.6,
             ),
           ),
-          const SizedBox(height: 12),
-          // Meta info row
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _buildMetaChip(Icons.work_outline, widget.jobData.experienceLevel),
-              _buildMetaChip(Icons.location_on_outlined, widget.jobData.location),
-            ],
-          ),
+          if (widget.jobData.experienceLevel != null) ...[
+            const SizedBox(height: 12),
+            _buildMetaChip(Icons.work_outline, widget.jobData.experienceLevel!),
+          ],
         ],
       ),
     );
@@ -658,43 +560,13 @@ class _JobAnalysisPageState extends State<JobAnalysisPage>
       ),
       child: Row(
         children: [
-          // Save Job button
           Expanded(
-            child: OutlinedButton.icon(
-              onPressed: () {
-                setState(() => _isJobSaved = !_isJobSaved);
-              },
-              icon: Icon(
-                _isJobSaved ? Icons.bookmark : Icons.bookmark_border,
-                size: 18,
-              ),
-              label: Text(
-                _isJobSaved ? 'Saved' : 'Save Job',
-                style: GoogleFonts.poppins(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.primaryBlue,
-                side: const BorderSide(color: AppColors.primaryBlue, width: 1.5),
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          // Start Mock Interview button
-          Expanded(
-            flex: 2,
             child: ElevatedButton.icon(
               onPressed: () {
                 // Pop back and navigate to interview
                 Navigator.of(context).pop('startInterview');
               },
-              icon: const Icon(Icons.mic_none_rounded, size: 18),
+              icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18),
               label: Text(
                 'Start Mock Interview',
                 style: GoogleFonts.poppins(

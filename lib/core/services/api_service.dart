@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import '../../features/simulation/data/models/jobdesk_analysis_result.dart';
 import '../ai/ai_guard.dart';
 import '../career/jobdesk_analyzer.dart';
+import '../devhub/code_reviewer.dart';
 import '../devhub/project_catalog.dart';
 import '../devhub/project_reviewer.dart';
 import '../devhub/submission_inspector.dart';
@@ -839,6 +840,21 @@ class ApiService {
     };
   }
 
+  // ── Code review ──────────────────────────────────────────────────────────
+
+  /// AI review of one source file the user picked (core/devhub/code_reviewer.dart).
+  /// The file stays on the device and nothing is stored: only its redacted
+  /// text goes to the LLM. Throws when the AI is unavailable instead of
+  /// showing a made-up review.
+  Future<CodeReview> reviewCode({required String fileName, required String code}) async {
+    _requireUser();
+    final review = await CodeReviewer.review(fileName: _safeFileName(fileName), code: code);
+    if (review == null) {
+      throw Exception('The AI review is unavailable right now. Please try again in a moment.');
+    }
+    return review;
+  }
+
   // ── Career simulations ───────────────────────────────────────────────────
   //
   // Sessions are stored in users/{uid}/simulations/{id}, their messages in a
@@ -1057,6 +1073,10 @@ class ApiService {
                     status: data['status'] as String? ?? 'active',
                     createdAt: _estimatedTime(data['created_at']),
                     updatedAt: _estimatedTime(data['updated_at']),
+                    score: data['result'] is Map
+                        ? ((data['result'] as Map)['score'] as num?)?.toInt()
+                        : null,
+                    englishOnly: data['english_only'] == true,
                   );
                 }(),
             ]);

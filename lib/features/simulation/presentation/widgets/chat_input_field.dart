@@ -4,7 +4,6 @@ import '../../../../core/theme/app_colors.dart';
 class ChatInputField extends StatelessWidget {
   final TextEditingController controller;
   final VoidCallback? onSend;
-  final VoidCallback? onMicTap;
   final VoidCallback? onAskTap;
   final VoidCallback? onRepositoriesTap;
   final bool showTimer;
@@ -15,7 +14,6 @@ class ChatInputField extends StatelessWidget {
     super.key,
     required this.controller,
     this.onSend,
-    this.onMicTap,
     this.onAskTap,
     this.onRepositoriesTap,
     this.showTimer = false,
@@ -38,35 +36,6 @@ class ChatInputField extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             child: Row(
               children: [
-                // Mic icon
-                GestureDetector(
-                  onTap: onMicTap,
-                  child: Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Theme.of(context).cardColor,
-                      border: Border.all(
-                        color: AppColors.primaryBlue.withOpacity(0.5),
-                        width: 1.5,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.primaryBlue.withOpacity(0.1),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: const Icon(
-                      Icons.mic_none_rounded,
-                      color: AppColors.primaryBlue,
-                      size: 20,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
                 // Text field
                 Expanded(
                   child: Container(
@@ -129,8 +98,8 @@ class ChatInputField extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 _FilterChip(
-                  icon: Icons.folder_outlined,
-                  label: 'All Repositories',
+                  icon: Icons.history,
+                  label: 'History',
                   onTap: onRepositoriesTap,
                 ),
                 if (showTimer && timerText != null) ...[

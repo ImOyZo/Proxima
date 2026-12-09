@@ -179,72 +179,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     // Completed mini-projects (submitted or reviewed)
     final completedProjects = miniProjects.where((p) => p.submissionStatus == 'submitted' || p.submissionStatus == 'reviewed').toList();
 
-    // Helper functions for mapping:
-    String getEquivalentCertForProject(String titleOrId) {
-      final title = titleOrId.toLowerCase();
-      if (title.contains('testing') || title.contains('test')) {
-        return 'Meta Front-End Developer (Module 5)';
-      } else if (title.contains('responsive') || title.contains('css')) {
-        return 'W3C FWD Certificate (Module 3)';
-      } else if (title.contains('component') || title.contains('react')) {
-        return 'Meta Front-End Developer (Module 6)';
-      } else if (title.contains('async') || title.contains('javascript') || title.contains('js')) {
-        return 'Meta Front-End Developer (Module 4)';
-      } else if (title.contains('portfolio') || title.contains('landing')) {
-        return 'freeCodeCamp Responsive Web Design';
-      } else if (title.contains('task tracker') || title.contains('tracker')) {
-        return 'Meta Front-End Developer (Module 2)';
-      } else if (title.contains('analytics') || title.contains('chart')) {
-        return 'Google Data Analytics Professional';
-      } else if (title.contains('rest api') || title.contains('api')) {
-        return 'IBM Full Stack Developer (Module 3)';
-      } else if (title.contains('jwt') || title.contains('auth')) {
-        return 'Meta Back-End Developer (Module 5)';
-      } else if (title.contains('websocket') || title.contains('chat')) {
-        return 'Google Cloud Engineering Certificate';
-      } else if (title.contains('house price') || title.contains('regression')) {
-        return 'Google Advanced Data Analytics (Module 3)';
-      } else if (title.contains('churn') || title.contains('classification')) {
-        return 'IBM Data Science Professional (Module 6)';
-      } else if (title.contains('deep learning') || title.contains('transformer') || title.contains('text classifier')) {
-        return 'Google TensorFlow Developer Certificate';
-      } else if (title.contains('wireframe') || title.contains('prototype')) {
-        return 'Google UX Design Certificate (Module 2)';
-      } else if (title.contains('design system') || title.contains('saas')) {
-        return 'Google UX Design Certificate (Module 4)';
-      } else if (title.contains('wallet') || title.contains('e-wallet')) {
-        return 'Google UX Design Certificate (Module 6)';
-      } else if (title.contains('proposal') || title.contains('sow')) {
-        return 'Google Project Management Certificate';
-      } else if (title.contains('contract') || title.contains('sla')) {
-        return 'ITIL Foundation Certification';
-      }
-      return 'Google Career Certification';
-    }
-
-    String getCertCodeForProject(String titleOrId) {
-      final title = titleOrId.toLowerCase();
-      if (title.contains('testing')) return 'TEST L3';
-      if (title.contains('responsive') || title.contains('css')) return 'HCEV L3';
-      if (title.contains('component') || title.contains('react')) return 'PROG-REACT L3';
-      if (title.contains('async') || title.contains('javascript')) return 'PROG-JS L3';
-      if (title.contains('portfolio')) return 'HTML L1';
-      if (title.contains('tracker')) return 'REACT L2';
-      if (title.contains('analytics')) return 'ANALYTICS L3';
-      if (title.contains('rest api') || title.contains('api')) return 'BE-REST L1';
-      if (title.contains('jwt') || title.contains('auth')) return 'BE-AUTH L2';
-      if (title.contains('websocket') || title.contains('chat')) return 'BE-WS L3';
-      if (title.contains('house price')) return 'DS-REG L1';
-      if (title.contains('churn')) return 'DS-CLASS L2';
-      if (title.contains('deep learning') || title.contains('text classifier')) return 'DS-DL L3';
-      if (title.contains('wireframe')) return 'UI-WIRE L1';
-      if (title.contains('design system')) return 'UI-SYS L2';
-      if (title.contains('wallet')) return 'UI-HI L3';
-      if (title.contains('proposal')) return 'FL-SOW L2';
-      if (title.contains('contract')) return 'FL-SLA L3';
-      return 'CERT-WD L3';
-    }
-
     String formatDate(DateTime? date) {
       if (date == null) return appTranslate(lang, 'common.recent');
       final months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -257,9 +191,13 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       certCards.add(
         CompetitionCard(
           title: project.title,
-          equivalent: getEquivalentCertForProject(project.title),
-          code: getCertCodeForProject(project.title),
-          date: formatDate(project.submittedAt ?? project.reviewedAt),
+          skills: project.relatedSkills.join(', '),
+          level: project.level,
+          date: formatDate(project.reviewedAt ?? project.submittedAt),
+          statusText: project.overallScore != null
+              ? '${appTranslate(lang, 'profile.ai_score')} ${project.overallScore!.round()}/100'
+              : appTranslate(lang, 'profile.submitted_unreviewed'),
+          reviewed: project.overallScore != null,
         ),
       );
     }
@@ -700,11 +638,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               icon: Icons.security,
               title: appTranslate(lang, 'profile.password_security'),
               route: '/password-security',
-            ),
-            SettingsTile(
-              icon: Icons.notifications_none,
-              title: appTranslate(lang, 'profile.notifications'),
-              route: '/notifications',
             ),
           ],
         ),

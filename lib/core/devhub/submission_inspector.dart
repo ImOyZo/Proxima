@@ -4,6 +4,8 @@ import 'package:archive/archive.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import '../ai/secret_redactor.dart';
+
 /// A problem with the submitted work that the user can fix. The message is
 /// safe to show as is.
 class SubmissionException implements Exception {
@@ -401,14 +403,15 @@ class SubmissionInspector {
 
   /// Decodes a text file, or returns null for binary content. Notebooks are
   /// reduced to their markdown and code cells (outputs can be megabytes of
-  /// base64 images). The result is cut to [maxFileChars].
+  /// base64 images). Credentials are masked (SecretRedactor), since the text
+  /// is sent to the LLM. The result is cut to [maxFileChars].
   static String? decodeText(Uint8List bytes, String path) {
     if (bytes.contains(0)) return null;
     var text = utf8.decode(bytes, allowMalformed: true);
     if (_ext(path) == 'ipynb') {
       text = _notebookText(text) ?? '';
     }
-    text = text.trim();
+    text = SecretRedactor.redact(text).trim();
     if (text.isEmpty) return null;
     return text.length <= maxFileChars ? text : '${text.substring(0, maxFileChars)}\n… (truncated)';
   }

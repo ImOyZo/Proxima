@@ -1,18 +1,24 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 
+/// A completed mini project on the profile: its skills, level, submission
+/// date and AI review score (or that it hasn't been reviewed yet).
 class CompetitionCard extends StatelessWidget {
   final String title;
-  final String equivalent;
-  final String code;
+  final String skills;
+  final String level;
   final String date;
+  final String statusText;
+  final bool reviewed;
 
   const CompetitionCard({
     super.key,
     required this.title,
-    required this.equivalent,
-    required this.code,
+    required this.skills,
+    required this.level,
     required this.date,
+    required this.statusText,
+    required this.reviewed,
   });
 
   @override
@@ -20,6 +26,7 @@ class CompetitionCard extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor = isDark ? const Color(0xFF2C2216) : const Color(0xFFFFF9D2);
     final iconBgColor = isDark ? const Color(0xFF4E3B1B) : const Color(0xFFFFE066);
+    final muted = Theme.of(context).colorScheme.onSurface.withOpacity(0.4);
 
     return Container(
       padding: const EdgeInsets.all(12),
@@ -56,41 +63,37 @@ class CompetitionCard extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  'Equivalent: $equivalent',
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
-                    fontSize: 10,
+                if (skills.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    skills,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                      fontSize: 10,
+                    ),
                   ),
-                ),
+                ],
                 const SizedBox(height: 4),
-                Row(
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
-                      code,
+                      level,
                       style: const TextStyle(
                         color: AppColors.primaryBlue,
                         fontSize: 10,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
+                    Text(' • ', style: TextStyle(color: muted, fontSize: 10)),
+                    Text(date, style: TextStyle(color: muted, fontSize: 10)),
+                    Text(' • ', style: TextStyle(color: muted, fontSize: 10)),
                     Text(
-                      ' • ',
-                      style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4), fontSize: 10),
-                    ),
-                    Text(
-                      date,
-                      style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4), fontSize: 10),
-                    ),
-                    Text(
-                      ' • ',
-                      style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4), fontSize: 10),
-                    ),
-                    const Text(
-                      'Verified',
+                      statusText,
                       style: TextStyle(
-                        color: AppColors.success,
+                        color: reviewed ? AppColors.success : muted,
                         fontSize: 10,
                         fontWeight: FontWeight.w600,
                       ),
